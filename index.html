@@ -2202,14 +2202,21 @@ window.addEventListener('resize',fit);window.addEventListener('load',fit);if(win
       async _viaProxy(prompt, temperature) {
         // The proxy only answers signed-in teachers: send the Firebase ID token so the Worker can verify it.
         const token = (window.CloudSync && CloudSync.getIdToken) ? await CloudSync.getIdToken() : '';
-        if (!token) throw new Error('Please sign in to use AI.');
-        const resp = await fetch(CLASSSPARK_CONFIG.aiProxyUrl, {
+        if (!token) throw new Error('Please sign in with your teacher account to use AI.');
+        let resp;
+        try {
+          resp = await fetch(CLASSSPARK_CONFIG.aiProxyUrl, {
           method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
           body: JSON.stringify({ prompt, temperature })
-        });
+          });
+        } catch (e) {
+          throw new Error('Cannot reach the AI server. Check your internet, and make sure the new worker.js is deployed on Cloudflare.');
+        }
         if (!resp.ok) {
-          let d = ''; try { d = (await resp.text()).replace(/\s+/g, ' ').slice(0, 180); } catch (e) {}
-          throw new Error(`AI proxy error (${resp.status})${d ? ': ' + d : ''}.`);
+          let d = ''; try { const j = await resp.json(); d = j.error || ''; } catch (e) {}
+          if (resp.status === 401) throw new Error('Please sign out and sign in again to use AI.');
+          if (resp.status === 403) throw new Error('The AI server does not accept this website yet — set ALLOWED_ORIGINS on the Cloudflare Worker.');
+          throw new Error(d || `AI server error (${resp.status}).`);
         }
         const data = await resp.json();
         return data.text || data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
@@ -2255,7 +2262,14 @@ window.addEventListener('resize',fit);window.addEventListener('load',fit);if(win
         const mode = this.mode();
         if (mode === 'none') throw new Error('AI is not connected. Add a Gemini key in your profile (or set aiProxyUrl).');
         let text;
-        if (mode === 'proxy') text = await this._viaProxy(prompt, temperature);
+        if (mode === 'proxy') {
+          try { text = await this._viaProxy(prompt, temperature); }
+          catch (e) {
+            // the server could not help (not signed in, Worker not updated, offline…): use this device's own key if the teacher saved one
+            if (this.getKey()) text = await this._viaGemini(prompt, temperature, this.getKey());
+            else throw e;
+          }
+        }
         else text = await this._viaGemini(prompt, temperature, mode === 'key' ? this.getKey() : '');
         return this._extractJSON(text);
       }
@@ -3402,6 +3416,11 @@ function bookPromptBlock(u) {
       handleStudentSearch('');
     }
 
+    // Most stars first; ties keep alphabetical order so the list never jumps randomly.
+    function sortByStars(list) {
+      return list.slice().sort((a, b) => ((b.stars || 0) - (a.stars || 0)) || String(a.name || '').localeCompare(String(b.name || '')));
+    }
+
     function renderStudentsList() {
       const cls = getActiveClass();
       const container = byId('students-list-container');
@@ -3409,7 +3428,7 @@ function bookPromptBlock(u) {
       if (countEl) countEl.textContent = cls.students.length;
       if (!container) return;
 
-      const filtered = cls.students.filter(s => !studentSearchQuery || s.name.toLowerCase().includes(studentSearchQuery));
+      const filtered = sortByStars(cls.students.filter(s => !studentSearchQuery || s.name.toLowerCase().includes(studentSearchQuery)));
       if (!filtered.length) {
         container.innerHTML = cls.students.length
           ? `<div class="text-center py-6 text-xs font-bold text-slate-400">No matching students.</div>`
@@ -4457,7 +4476,7 @@ function bookPromptBlock(u) {
       if (!container) return;
       const cls = getActiveClass();
       const q = (byId(searchId)?.value || '').trim().toLowerCase();
-      const filtered = cls.students.filter(s => !q || s.name.toLowerCase().includes(q));
+      const filtered = sortByStars(cls.students.filter(s => !q || s.name.toLowerCase().includes(q)));
 
       if (!filtered.length) {
         container.innerHTML = `<div class="text-center py-6 text-[11px] font-bold text-slate-400">No students found.</div>`;
@@ -6140,11 +6159,10 @@ Return ONLY a JSON array, no other text:
   @keyframes csRise { 0% { transform: translateY(0) rotate(0); opacity: 0; } 10% { opacity: .7; } 90% { opacity: .5; } 100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; } }
 
   /* ---- cards fly in on load ---- */
-  .cs-fly { animation: csFlyIn .9s cubic-bezier(.2, .9, .25, 1.15) both; }
+  .cs-fly { animation: csFlyIn .7s cubic-bezier(.22, 1, .36, 1) both; }
   @keyframes csFlyIn {
-    0%   { opacity: 0; transform: translateY(70px) rotateX(18deg) rotateZ(-3deg) scale(.88); filter: blur(6px); }
-    60%  { opacity: 1; filter: blur(0); }
-    100% { opacity: 1; transform: none; filter: none; }
+    0%   { opacity: 0; transform: translate3d(0, 36px, 0) scale(.97); }
+    100% { opacity: 1; transform: none; }
   }
 
   /* ---- 3D hover on cards ---- */
@@ -6158,13 +6176,13 @@ Return ONLY a JSON array, no other text:
   /* ---- buttons: shine sweep + bounce ---- */
   header button[class*="bg-gradient"] { position: relative; overflow: hidden; transition: transform .2s cubic-bezier(.3, 1.6, .5, 1), box-shadow .2s; }
   header button[class*="bg-gradient"]:hover { transform: translateY(-2px) scale(1.05); box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .45); }
-  header button[class*="bg-gradient"]::after { content: ''; position: absolute; top: 0; left: -80%; width: 50%; height: 100%;
-    background: linear-gradient(110deg, transparent, rgba(255, 255, 255, .55), transparent); transform: skewX(-20deg); animation: csShine 5s ease-in-out infinite; }
+  header button[class*="bg-gradient"]::after { content: ''; position: absolute; top: 0; left: 0; width: 50%; height: 100%;
+    background: linear-gradient(110deg, transparent, rgba(255, 255, 255, .55), transparent); transform: translateX(-160%) skewX(-20deg); animation: csShine 5s ease-in-out infinite; will-change: transform; }
   header button[class*="bg-gradient"]:nth-child(2)::after { animation-delay: .8s; }
   header button[class*="bg-gradient"]:nth-child(3)::after { animation-delay: 1.6s; }
   header button[class*="bg-gradient"]:nth-child(4)::after { animation-delay: 2.4s; }
   header button[class*="bg-gradient"]:nth-child(5)::after { animation-delay: 3.2s; }
-  @keyframes csShine { 0%, 70% { left: -80%; } 100% { left: 130%; } }
+  @keyframes csShine { 0%, 70% { transform: translateX(-160%) skewX(-20deg); } 100% { transform: translateX(320%) skewX(-20deg); } }
   .cs-ripple { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .55); transform: scale(0); animation: csRipple .6s ease-out forwards; pointer-events: none; }
   @keyframes csRipple { to { transform: scale(4); opacity: 0; } }
 
@@ -6176,9 +6194,9 @@ Return ONLY a JSON array, no other text:
 
   /* ---- lists and grids: items fly in one after another ---- */
   .cs-item-in { animation: csItem .55s cubic-bezier(.2, 1.1, .3, 1) both; }
-  @keyframes csItem { 0% { opacity: 0; transform: translateX(-28px) scale(.92); } 100% { opacity: 1; transform: none; } }
+  @keyframes csItem { 0% { opacity: 0; transform: translate3d(-14px, 0, 0); } 100% { opacity: 1; transform: none; } }
   html[dir="rtl"] .cs-item-in { animation-name: csItemRtl; }
-  @keyframes csItemRtl { 0% { opacity: 0; transform: translateX(28px) scale(.92); } 100% { opacity: 1; transform: none; } }
+  @keyframes csItemRtl { 0% { opacity: 0; transform: translate3d(14px, 0, 0); } 100% { opacity: 1; transform: none; } }
   .cs-card-in { animation: csCardIn .7s cubic-bezier(.2, 1.25, .3, 1) both; }
   @keyframes csCardIn { 0% { opacity: 0; transform: translateY(-120px) rotate(-12deg) scale(.6); } 100% { opacity: 1; transform: none; } }
 
@@ -6221,18 +6239,6 @@ Return ONLY a JSON array, no other text:
     bg.id = 'cs-aurora';
     bg.innerHTML = '<i></i><i></i><i></i><i></i>';
     document.body.prepend(bg);
-    var sparks = ['✨', '⭐', '💫', '🌟'];
-    setInterval(function () {
-      if (!active() || document.hidden) return;
-      var s = document.createElement('span');
-      s.className = 'cs-spark';
-      s.textContent = sparks[Math.floor(Math.random() * sparks.length)];
-      s.style.left = Math.random() * 100 + 'vw';
-      s.style.fontSize = (10 + Math.random() * 12) + 'px';
-      s.style.animationDuration = (12 + Math.random() * 10) + 's';
-      bg.appendChild(s);
-      setTimeout(function () { s.remove(); }, 23000);
-    }, 2200);
 
     // ---- cards fly in, one after another ----
     var cards = Array.prototype.slice.call(document.querySelectorAll('main .bento-card'));
@@ -6297,6 +6303,7 @@ Return ONLY a JSON array, no other text:
           m.classList.remove('cs-modal-in'); void m.offsetWidth; m.classList.add('cs-modal-in');
         }
         wasHidden = hidden;
+        document.documentElement.classList.toggle('cs-modal-open', !!document.querySelector('[id$="-modal"]:not(.hidden)'));
       }).observe(m, { attributes: true, attributeFilter: ['class'] });
     });
 
@@ -6319,7 +6326,38 @@ Return ONLY a JSON array, no other text:
         });
       }).observe(box, { childList: true });
     }
-    animateChildren('students-list-container', 'cs-item-in', 0.035, 20);
+    (function smoothStudentList() {
+      var box = document.getElementById('students-list-container');
+      if (!box || typeof window.renderStudentsList !== 'function') return;
+      var orig = window.renderStudentsList, firstDone = false;
+      function keyOf(row) { var n = row.querySelector('.truncate'); return n ? n.textContent.trim() : null; }
+      window.renderStudentsList = function () {
+        var before = {};
+        Array.prototype.forEach.call(box.children, function (row) { var k = keyOf(row); if (k) before[k] = row.getBoundingClientRect().top; });
+        var out = orig.apply(this, arguments);
+        if (!active()) return out;
+        var rows = Array.prototype.slice.call(box.children);
+        if (!firstDone) {
+          if (rows.length && keyOf(rows[0])) {
+            firstDone = true;
+            rows.forEach(function (el, i) {
+              el.style.animationDelay = Math.min(i, 14) * 0.03 + 's';
+              el.classList.add('cs-item-in');
+              el.addEventListener('animationend', function () { el.classList.remove('cs-item-in'); el.style.animationDelay = ''; }, { once: true });
+            });
+          }
+          return out;
+        }
+        rows.forEach(function (el) {
+          var k = keyOf(el); if (!k || !(k in before)) return;
+          var dy = before[k] - el.getBoundingClientRect().top;
+          if (Math.abs(dy) < 1) return;
+          el.animate([{ transform: 'translate3d(0,' + dy + 'px,0)' }, { transform: 'none' }],
+            { duration: 450, easing: 'cubic-bezier(.22,1,.36,1)' });
+        });
+        return out;
+      };
+    })();
     animateChildren('flipcards-grid', 'cs-card-in', 0.06, 24);
     animateChildren('groups-cards-grid', 'cs-card-in', 0.12, 10);
     animateChildren('fc-options-grid', 'cs-card-in', 0.08, 6);
@@ -6703,16 +6741,20 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
   }
   body { background: radial-gradient(1100px 650px at 0% 0%, #e3f6f2 0%, rgba(227, 246, 242, 0) 60%),
                      radial-gradient(1000px 700px at 100% 100%, #e2f2f9 0%, rgba(226, 242, 249, 0) 60%), #f5f8fa; color: var(--ink); }
-  #cs-aurora i { opacity: .38; }
-  #cs-aurora i:nth-child(1) { background: #8fe3d3; }
-  #cs-aurora i:nth-child(2) { background: #9fdcf0; }
-  #cs-aurora i:nth-child(3) { background: #fde7a8; }
-  #cs-aurora i:nth-child(4) { background: #b9f0e4; }
+  /* smooth background: soft gradients moved only with transform (no blur filter, no backdrop blur on top) */
+  #cs-aurora i { filter: none; opacity: .7; will-change: transform; transform: translateZ(0); }
+  #cs-aurora i:nth-child(1) { background: radial-gradient(circle, rgba(143, 227, 211, .75) 0%, rgba(143, 227, 211, 0) 68%); }
+  #cs-aurora i:nth-child(2) { background: radial-gradient(circle, rgba(159, 220, 240, .7) 0%, rgba(159, 220, 240, 0) 68%); }
+  #cs-aurora i:nth-child(3) { background: radial-gradient(circle, rgba(253, 231, 168, .7) 0%, rgba(253, 231, 168, 0) 68%); }
+  #cs-aurora i:nth-child(4) { background: radial-gradient(circle, rgba(185, 240, 228, .7) 0%, rgba(185, 240, 228, 0) 68%); }
+  html.cs-modal-open #cs-aurora i { animation-play-state: paused; }
+  .bento-card { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  header { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   :focus-visible { outline: 2.5px solid var(--brand); outline-offset: 2px; }
   ::selection { background: rgba(0, 169, 147, .22); }
 
   /* ---- cards: one calm, consistent surface ---- */
-  .bento-card { background: rgba(255, 255, 255, .9); border-color: var(--line) !important; border-radius: 22px;
+  .bento-card { background: rgba(255, 255, 255, .95); border-color: var(--line) !important; border-radius: 22px;
     box-shadow: 0 1px 2px rgba(15, 42, 51, .04), 0 14px 34px -18px rgba(2, 60, 54, .22); }
   .cs-tilt:hover { box-shadow: 0 1px 2px rgba(15, 42, 51, .04), 0 26px 50px -24px rgba(0, 137, 121, .45), 0 0 0 1px rgba(0, 169, 147, .28); }
 
@@ -6792,10 +6834,11 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
   html.cs-dark .bg-slate-100 { background-color: #1a2e38; }
   html.cs-dark :is(.from-white, .from-slate-50, [class*="from-amber-50/"], [class*="from-indigo-50/"]) { background-image: linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(255, 255, 255, 0)) !important; }
   html.cs-dark :is(.border-slate-100, .border-slate-200, .border-slate-200\/80, .border-slate-300) { border-color: rgba(255, 255, 255, .1); }
-  html.cs-dark #cs-aurora i:nth-child(1) { background: #0f766e; }
-  html.cs-dark #cs-aurora i:nth-child(2) { background: #0e5a78; }
-  html.cs-dark #cs-aurora i:nth-child(3) { background: #6b4e0a; }
-  html.cs-dark #cs-aurora i:nth-child(4) { background: #134e4a; }
+  html.cs-dark #cs-aurora i { opacity: .45; }
+  html.cs-dark #cs-aurora i:nth-child(1) { background: radial-gradient(circle, rgba(15, 118, 110, .8) 0%, rgba(15, 118, 110, 0) 68%); }
+  html.cs-dark #cs-aurora i:nth-child(2) { background: radial-gradient(circle, rgba(14, 90, 120, .8) 0%, rgba(14, 90, 120, 0) 68%); }
+  html.cs-dark #cs-aurora i:nth-child(3) { background: radial-gradient(circle, rgba(107, 78, 10, .7) 0%, rgba(107, 78, 10, 0) 68%); }
+  html.cs-dark #cs-aurora i:nth-child(4) { background: radial-gradient(circle, rgba(19, 78, 74, .8) 0%, rgba(19, 78, 74, 0) 68%); }
 </style>
 <script id="design-layer-3-js">
 (function () {
