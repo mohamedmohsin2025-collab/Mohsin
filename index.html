@@ -8226,8 +8226,6 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
   .vc-card .ph{width:78px;height:78px;display:flex;align-items:center;justify-content:center;font-size:40px;border-radius:14px;background:#f1f5f9}
   .vc-card .w{font-family:'Cairo',sans-serif;font-weight:900;font-size:15px;color:#1e1b4b;text-align:center;line-height:1.2}
   .vc-card .cat{font-size:10px;font-weight:800;color:#94a3b8}
-  .vc-card .ar{font-family:'Cairo',sans-serif;font-weight:700;font-size:13px;color:#6366f1;text-align:center;line-height:1.2}
-  .vc-big .ar{font-family:'Cairo',sans-serif;font-weight:800;font-size:30px;color:#6366f1;text-align:center}
   .vc-big{position:absolute;inset:0;z-index:6;background:rgba(15,13,46,.86);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;border-radius:20px;animation:stIn .25s}
   .vc-big .box{background:#fff;border-radius:26px;padding:22px 28px;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:min(420px,90%);box-shadow:0 30px 60px -20px rgba(0,0,0,.6);animation:vcZoom .35s cubic-bezier(.2,1.4,.4,1)}
   @keyframes vcZoom{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
@@ -8324,7 +8322,6 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
     }).join('') + '</select>';
   }
   function img(w, u) { return (typeof BOOK !== 'undefined' && (BOOK.imgs[BOOK_IMG_KEY(w, u)] || BOOK.imgs[String(w).toLowerCase()])) || ''; }
-  function arOf(w, u) { return typeof BOOK_AR === 'function' ? BOOK_AR(w, u) : ''; }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
   // ---------------- question of the moment ----------------
@@ -8434,7 +8431,7 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
     if (V.open < 0 || !V.list[V.open]) return;
     var w = V.list[V.open], d = document.createElement('div'); d.className = 'vc-big'; d.onclick = function (e) { if (e.target === d) csVcClose(); };
     d.innerHTML = '<div class="box">' + (img(w.w, V.u) ? '<img src="' + img(w.w, V.u) + '" alt="">' : '') +
-      '<div class="w notranslate" data-no-i18n dir="ltr">' + esc(w.w) + '</div>' + (arOf(w.w, V.u) ? '<div class="ar notranslate" data-no-i18n dir="rtl">' + esc(arOf(w.w, V.u)) + '</div>' : '') +
+      '<div class="w notranslate" data-no-i18n dir="ltr">' + esc(w.w) + '</div>' +
       '<div class="nav"><button class="st-btn sec" onclick="csVcNav(-1)">◀</button><button class="st-btn pri" onclick="csVcSay()">🔊 ' + L('Listen', 'استمع') + '</button><button class="st-btn sec" onclick="csVcNav(1)">▶</button></div>' +
       '<div class="cnt">' + (V.open + 1) + ' / ' + V.list.length + ' · ' + esc(w.c) + '</div><button class="st-btn sec" onclick="csVcClose()">✕ ' + L('Close', 'إغلاق') + '</button></div>';
     pane.appendChild(d); csVcSay();
@@ -8449,7 +8446,7 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
       cats.map(function (c) { return '<button class="st-chip notranslate' + (V.cat === c ? ' on' : '') + '" data-no-i18n onclick="csVcCat(this.dataset.c)" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') +
       '<span style="flex:1"></span><button class="st-btn pri" onclick="csVcOpen(0)">▶ ' + L('Show one by one', 'اعرضها واحدة واحدة') + '</button></div>' +
       '<div class="vc-grid">' + V.list.map(function (w, i) {
-        return '<div class="vc-card" onclick="csVcOpen(' + i + ')">' + (img(w.w, u) ? '<img src="' + img(w.w, u) + '" alt="" loading="lazy">' : '') + '<div class="w notranslate" data-no-i18n dir="ltr">' + esc(w.w) + '</div>' + (arOf(w.w, u) ? '<div class="ar notranslate" data-no-i18n dir="rtl">' + esc(arOf(w.w, u)) + '</div>' : '') + '<div class="cat notranslate" data-no-i18n>' + esc(w.c) + '</div></div>';
+        return '<div class="vc-card" onclick="csVcOpen(' + i + ')">' + (img(w.w, u) ? '<img src="' + img(w.w, u) + '" alt="" loading="lazy">' : '') + '<div class="w notranslate" data-no-i18n dir="ltr">' + esc(w.w) + '</div>' + '<div class="cat notranslate" data-no-i18n>' + esc(w.c) + '</div></div>';
       }).join('') + '</div>';
     drawBig();
   }
