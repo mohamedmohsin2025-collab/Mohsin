@@ -26,7 +26,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Aref+Ruqaa:wght@700&family=Great+Vibes&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Aref+Ruqaa:wght@700&family=Great+Vibes&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -294,6 +294,18 @@ body{font-family:'Plus Jakarta Sans','Cairo',system-ui,-apple-system,sans-serif}
     }
     @media (max-width:1023px){#yt-main-iframe{min-height:240px}}
   </style>
+<style id="cs-font-system">
+  /* One typeface for the whole site, Arabic and English: Cairo.
+     Clear hierarchy: headings 800–900, labels 700, body 500–600. Certificate calligraphy keeps its own style. */
+  html, body { font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', sans-serif !important; }
+  body *:not(.cert-title):not(.cert-name):not(.cert-sigtext) { font-family: inherit !important; }
+  body { font-feature-settings: 'kern' 1, 'liga' 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; letter-spacing: 0; }
+  .font-en { letter-spacing: 0 !important; }
+  h1, h2, h3, .font-black { letter-spacing: -0.005em; }
+  /* Cairo is taller than the old font: keep compact buttons and chips from clipping */
+  button, select, input, .truncate { line-height: 1.35; }
+  input::placeholder, textarea::placeholder { font-weight: 600; }
+</style>
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden">
 
@@ -1441,7 +1453,9 @@ window.addEventListener('resize',fit);window.addEventListener('load',fit);if(win
     'Open a .pptx and it appears here.': 'افتح ملف ‎.pptx‎ وسيظهر هنا.', 'Or close this card and tap 🎁 next to any student in the Star Board.': 'أو أغلق هذه البطاقة واضغط 🎁 بجانب أي طالب في لوحة النجوم.',
     'Participation': 'المشاركة', 'Question': 'سؤال', 'Save': 'حفظ', 'Speaking': 'التحدث', 'Star of the Day': 'نجم اليوم', 'Stars': 'النجوم', 'Suspended': 'موقوف', 'Teacher 👨‍🏫': 'معلم 👨‍🏫',
     'Team Score:': 'نقاط الفريق:', 'Type here...': 'اكتب هنا...', '✏️ Rename': '✏️ إعادة تسمية', '✕ Photo': '✕ الصورة', '🎡 Spin to pick who gets the star': '🎡 أدِر العجلة لاختيار من ينال النجمة',
-    '👏 Cheer': '👏 تشجيع', '💡 Show hint': '💡 إظهار تلميح', 'Change photo': 'تغيير الصورة', 'Delete Class': 'حذف الفصل', 'Add Students First': 'أضف الطلاب أولاً', 'Lead Teacher': 'المعلم الرئيسي',
+    '👏 Cheer': '👏 تشجيع', '💡 Show hint': '💡 إظهار تلميح', 'Change photo': 'تغيير الصورة', '📷 Change photo': '📷 تغيير الصورة', '📷 Add photo': '📷 إضافة صورة', 'Add photo': 'إضافة صورة',
+    'Type any topic — the AI writes the questions': 'اكتب أي موضوع — والذكاء الاصطناعي يكتب الأسئلة',
+    'e.g. Fractions, Water cycle, Animals, Past tense… then press “Generate with AI”.': 'مثل: الكسور، دورة الماء، الحيوانات، الماضي البسيط… ثم اضغط «توليد بالذكاء الاصطناعي».', 'Delete Class': 'حذف الفصل', 'Add Students First': 'أضف الطلاب أولاً', 'Lead Teacher': 'المعلم الرئيسي',
     'Great Effort 👍': 'جهد رائع 👍', 'Keep Growing 🌱': 'واصل النمو 🌱', 'Rising Star 🌟': 'نجم صاعد 🌟', 'Classroom Fun': 'مرح الفصل',
     '🤖 AI not connected · tap to set up': '🤖 الذكاء الاصطناعي غير متصل · اضغط للإعداد', '🤖 AI ready · your key': '🤖 الذكاء الاصطناعي جاهز · مفتاحك',
     '🤖 AI ready': '🤖 الذكاء الاصطناعي جاهز', 'Storage SDK could not load.': 'تعذّر تحميل مكتبة التخزين.',
@@ -1557,6 +1571,8 @@ window.addEventListener('resize',fit);window.addEventListener('load',fit);if(win
     [/^AI wrote 15 questions about “(.+)” \+ 5 star rewards 🃏$/, function (m) { return 'كتب الذكاء الاصطناعي 15 سؤالاً عن «' + m[1] + '» + 5 مكافآت نجوم 🃏'; }],
     [/^Loaded (\d+) offline "(.+)" questions$/, function (m) { return 'تم تحميل ' + m[1] + ' سؤالاً جاهزاً عن «' + m[2] + '»'; }],
     [/^Restored (\d+) user\(s\) & (\d+) workspace\(s\) ✓$/, function (m) { return 'تمت استعادة ' + m[1] + ' مستخدم و' + m[2] + ' مساحة عمل ✓'; }],
+    [/^(\d+) account\(s\) · (\d+) administrator\(s\)$/, function (m) { return m[1] + ' حساب · ' + m[2] + ' مشرف'; }],
+    [/^Backup ready: (\d+) user account\(s\) & (\d+) workspace\(s\)\. Restore now\?$/, function (m) { return 'النسخة جاهزة: ' + m[1] + ' حساب و' + m[2] + ' مساحة عمل. الاستعادة الآن؟'; }],
     [/^🏆 (.+) wins with (\d+) points!$/, function (m) { return '🏆 ' + m[1] + ' يفوز بـ ' + m[2] + ' نقطة!'; }],
     [/^Add students to (.+) first to build balanced teams!$/, function (m) { return 'أضف طلاباً إلى ' + m[1] + ' أولاً لتكوين فرق متوازنة!'; }],
     [/^Student Performance Report - (.+)$/, function (m) { return 'تقرير أداء الطلاب - ' + m[1]; }],
@@ -3611,7 +3627,7 @@ function bookPromptBlock(u) {
       const m = document.createElement('div');
       m.id = 'cs-gift-menu';
       m.setAttribute('dir', ar ? 'rtl' : 'ltr');
-      m.className = 'fixed z-[80] w-[330px] max-w-[94vw] bg-white rounded-2xl shadow-2xl border border-pink-200 p-2.5';
+      m.className = 'fixed z-[9500] w-[330px] max-w-[94vw] bg-white rounded-2xl shadow-2xl border border-pink-200 p-2.5';
       m.innerHTML = `
         <div class="flex items-center justify-between gap-2 mb-2">
           <div class="text-xs font-extrabold text-slate-800 truncate">🎁 ${ar ? 'هدية لـ' : 'Gift for'} <span class="text-pink-600">${escapeHtml(st.name)}</span></div>
@@ -4593,7 +4609,7 @@ function bookPromptBlock(u) {
         ctx.fillStyle = '#E2E8F0';
         ctx.fill();
         ctx.fillStyle = '#64748B';
-        ctx.font = '700 14px "Plus Jakarta Sans"';
+        ctx.font = '700 14px "Cairo", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('Add Students', cx, cy + 5);
         return;
@@ -4618,7 +4634,7 @@ function bookPromptBlock(u) {
         ctx.rotate(start + slice / 2);
         ctx.textAlign = 'right';
         ctx.fillStyle = '#ffffff';
-        ctx.font = `800 ${w > 280 ? 14 : 11}px "Plus Jakarta Sans"`;
+        ctx.font = `800 ${w > 280 ? 14 : 11}px "Cairo", sans-serif`;
         const label = st.name.length > 12 ? st.name.slice(0, 11) + '…' : st.name;
         ctx.fillText(label, r - 14, 4);
         ctx.restore();
@@ -4742,6 +4758,7 @@ function bookPromptBlock(u) {
               ${reward ? `<button onclick="giveFlipReward(${st.id})" class="px-2 h-6 rounded-md bg-gradient-to-r from-amber-400 to-orange-500 text-white text-[10px] font-black cursor-pointer active:scale-95 shadow-xs">🎁 +${reward.stars}</button>` : ''}
               <button onclick="changeStudentStars(${st.id}, -1)" class="w-5 h-5 rounded-md bg-white hover:bg-rose-100 text-rose-600 border border-slate-200 text-[11px] font-black flex items-center justify-center cursor-pointer">−</button>
               <button onclick="changeStudentStars(${st.id}, 1)" class="px-2 h-6 rounded-md bg-amber-400 hover:bg-amber-500 text-amber-950 text-[10px] font-black flex items-center justify-center cursor-pointer active:scale-95">+1⭐</button>
+              <button onclick="openGiftMenu(${st.id}, this)" title="${csIsAr() ? 'هدية تحفيزية' : 'Reward gift'}" class="w-6 h-6 rounded-md bg-white hover:bg-pink-50 border border-pink-200 text-[12px] flex items-center justify-center cursor-pointer active:scale-95">🎁</button>
             </div>
           </div>`;
       }).join('');
@@ -5295,14 +5312,14 @@ function bookPromptBlock(u) {
 
     // ==================== 10. Embedded YouTube Educational Player ====================
     const CURATED_YT_VIDEOS = [
-      { id: 'hq3yfQnllfQ', title: 'Phonics Song ABC' },
-      { id: 'DR-cfDsHCGA', title: 'Counting 1–20' },
-      { id: 'tVlcKp3bWH8', title: 'Hello Song' },
-      { id: 'zXEq-QO3xTg', title: 'Colors Song' },
-      { id: 'OwRmivbNgQk', title: 'Animal Sounds' },
-      { id: 'rD6FRDd9Hew', title: 'Weather Song' },
-      { id: 'h4eueDYPTIg', title: 'Head Shoulders' },
-      { id: 'XqZsoesa55w', title: 'Classroom Fun' }
+      { id: 'hq3yfQnllfQ', title: 'Phonics Song ABC', ar: 'أغنية الحروف ABC' },
+      { id: 'DR-cfDsHCGA', title: 'Counting 1–20', ar: 'العد من 1 إلى 20' },
+      { id: 'tVlcKp3bWH8', title: 'Hello Song', ar: 'أغنية التحية' },
+      { id: 'zXEq-QO3xTg', title: 'Colors Song', ar: 'أغنية الألوان' },
+      { id: 'OwRmivbNgQk', title: 'Animal Sounds', ar: 'أصوات الحيوانات' },
+      { id: 'rD6FRDd9Hew', title: 'Weather Song', ar: 'أغنية الطقس' },
+      { id: 'h4eueDYPTIg', title: 'Head Shoulders', ar: 'الرأس والأكتاف' },
+      { id: 'XqZsoesa55w', title: 'Classroom Fun', ar: 'مرح في الفصل' }
     ];
 
     function extractYoutubeId(input) {
@@ -5328,7 +5345,8 @@ function bookPromptBlock(u) {
       if (!bar) return;
       const cls = getActiveClass();
       const saved = Array.isArray(cls.savedVideos) ? cls.savedVideos : [];
-      const list = [...saved.map(v => ({ ...v, isSaved: true })), ...CURATED_YT_VIDEOS.slice(0, 8)];
+      const isAr = window.getAppLanguage && getAppLanguage() === 'ar';
+      const list = [...saved.map(v => ({ ...v, isSaved: true })), ...CURATED_YT_VIDEOS.slice(0, 8).map(v => ({ ...v, title: isAr && v.ar ? v.ar : v.title }))];
       bar.innerHTML = list.map(v => `
         <button onclick="loadYoutubeVideoById('${escapeHtml(v.id)}', true)" class="${v.isSaved ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-slate-50 border-slate-200 text-slate-700'} hover:bg-rose-50 hover:border-rose-300 border px-2 py-0.5 rounded-lg text-[10px] font-extrabold whitespace-nowrap cursor-pointer shrink-0">
           ${v.isSaved ? '★ ' : '▶ '}${escapeHtml(v.title)}
@@ -5440,8 +5458,8 @@ function bookPromptBlock(u) {
         console.warn('YouTube search:', e.message);
         const lower = raw.toLowerCase();
         const saved = (Array.isArray(getActiveClass().savedVideos) ? getActiveClass().savedVideos : []);
-        const local = [...saved, ...CURATED_YT_VIDEOS].filter(v => String(v.title || '').toLowerCase().includes(lower))
-          .map(v => ({ id: v.id, title: v.title, channel: '', thumb: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg` }));
+        const local = [...saved, ...CURATED_YT_VIDEOS].filter(v => (String(v.title || '') + ' ' + String(v.ar || '')).toLowerCase().includes(lower))
+          .map(v => ({ id: v.id, title: (window.getAppLanguage && getAppLanguage() === 'ar' && v.ar) ? v.ar : v.title, channel: '', thumb: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg` }));
         const note = /signed in/.test(e.message)
           ? 'Sign in with your teacher account to search all of YouTube. Or tap “Open in YouTube”, copy the video link, and paste it here.'
           : 'YouTube search is not ready on the server yet. Tap “Open in YouTube”, copy the video link, and paste it here.';
@@ -5462,7 +5480,7 @@ function bookPromptBlock(u) {
     const usedAnswersByTopic = {};
     const SUBJECT_CHIPS = {
       en: [['➗', 'Maths: addition and subtraction'], ['🔬', 'Science: living things'], ['🌍', 'Geography: continents and oceans'], ['📜', 'History: ancient civilizations'], ['🕌', 'Islamic studies: pillars of Islam'], ['🔤', 'English vocabulary: animals'], ['🔠', 'Arabic language: letters and words'], ['💻', 'Computing: coding basics'], ['🌱', 'Plants and life cycles'], ['🌦️', 'Weather and seasons']],
-      ar: [['➗', 'رياضيات: الجمع والطرح'], ['🔬', 'علوم: الكائنات الحية'], ['🌍', 'جغرافيا: القارات والمحيطات'], ['📜', 'تاريخ: الحضارات القديمة'], ['🕌', 'التربية الإسلامية: أركان الإسلام'], ['🔠', 'اللغة العربية: الحروف والكلمات'], ['🔤', 'English vocabulary: animals'], ['💻', 'الحاسب: أساسيات البرمجة'], ['🌱', 'النباتات ودورة الحياة'], ['🌦️', 'الطقس والفصول']]
+      ar: [['➗', 'رياضيات: الجمع والطرح'], ['🔬', 'علوم: الكائنات الحية'], ['🌍', 'جغرافيا: القارات والمحيطات'], ['📜', 'تاريخ: الحضارات القديمة'], ['🕌', 'التربية الإسلامية: أركان الإسلام'], ['🔠', 'اللغة العربية: الحروف والكلمات'], ['🔤', 'مفردات الإنجليزي: الحيوانات'], ['💻', 'الحاسب: أساسيات البرمجة'], ['🌱', 'النباتات ودورة الحياة'], ['🌦️', 'الطقس والفصول']]
     };
     const CHIP_SET = SUBJECT_CHIPS[(window.getAppLanguage && getAppLanguage()) === 'ar' ? 'ar' : 'en'];
     const SUGGESTED_TOPICS = CHIP_SET.map(c => c[1]);
@@ -5633,8 +5651,8 @@ Return ONLY a JSON array, no other text:
     // ---------- Saved book packs (Team Together 1) ----------
     const bookUseAI = true; // book units are generated by the AI, never loaded from saved packs
     function bookChipsHTML(mode) {
-      const chips = BOOK.units.map(u => `<button type="button" onclick="bookPlay('${mode}','${u.id}')" title="${escapeHtml(BOOK_TITLE(u))}" class="shrink-0 bg-white/95 hover:bg-white text-slate-800 border-2 border-white/80 text-[11px] font-extrabold px-2.5 py-1 rounded-xl cursor-pointer active:scale-95 transition">${u.icon} ${u.no === 0 ? 'Hello!' : 'Unit ' + u.no}<span class="hidden md:inline font-bold text-slate-500"> · ${escapeHtml(u.en)}</span></button>`).join('');
-      return `<span class="text-[11px] font-extrabold opacity-90 shrink-0">📘 Team Together 1 · ✨ AI</span><div class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-0.5 max-w-full">${chips}</div>`;
+      const chips = BOOK.units.map(u => `<button type="button" dir="ltr" onclick="bookPlay('${mode}','${u.id}')" title="${escapeHtml(BOOK_TITLE(u))}" class="shrink-0 bg-white/95 hover:bg-white text-slate-800 border-2 border-white/80 text-[11px] font-extrabold px-2.5 py-1 rounded-xl cursor-pointer active:scale-95 transition">${u.icon} ${u.no === 0 ? 'Hello!' : 'Unit ' + u.no}<span class="hidden md:inline font-bold text-slate-500"> · ${escapeHtml(u.en)}</span></button>`).join('');
+      return `<span dir="ltr" class="text-[11px] font-extrabold opacity-90 shrink-0">📘 Team Together 1 · ✨ AI</span><div class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-0.5 max-w-full">${chips}</div>`;
     }
     function mountBookPacks() {
       [['fc-topic-input', 'text-fuchsia-900', 'quiz'], ['flip-topic-input', 'text-white', 'flip']].forEach(([id, color, mode]) => {
@@ -6071,11 +6089,12 @@ Return ONLY a JSON array, no other text:
 
     // ==================== 13. Game 4: Balanced Random Group Maker & Live Team Scoreboard ====================
     const TEAM_STYLES = [
-      { name: 'Blue Rockets', emoji: '🚀', border: 'border-sky-300', header: 'from-sky-500 to-blue-600' },
-      { name: 'Golden Lions', emoji: '🦁', border: 'border-amber-300', header: 'from-amber-500 to-orange-500' },
-      { name: 'Green Turtles', emoji: '🐢', border: 'border-emerald-300', header: 'from-emerald-500 to-teal-600' },
-      { name: 'Purple Stars', emoji: '⭐', border: 'border-violet-300', header: 'from-violet-500 to-fuchsia-600' }
+      { name: 'Blue Rockets', ar: 'الصواريخ الزرقاء', emoji: '🚀', border: 'border-sky-300', header: 'from-sky-500 to-blue-600' },
+      { name: 'Golden Lions', ar: 'الأسود الذهبية', emoji: '🦁', border: 'border-amber-300', header: 'from-amber-500 to-orange-500' },
+      { name: 'Green Turtles', ar: 'السلاحف الخضراء', emoji: '🐢', border: 'border-emerald-300', header: 'from-emerald-500 to-teal-600' },
+      { name: 'Purple Stars', ar: 'النجوم البنفسجية', emoji: '⭐', border: 'border-violet-300', header: 'from-violet-500 to-fuchsia-600' }
     ];
+    function teamName(style) { return (window.getAppLanguage && getAppLanguage() === 'ar') ? style.ar : style.name; }
     let activeTeamsData = [];
     let activeTeamScores = [0, 0, 0, 0];
 
@@ -6131,7 +6150,7 @@ Return ONLY a JSON array, no other text:
       const style = TEAM_STYLES[winIdx % TEAM_STYLES.length];
       SoundEngine.play('teamWin');
       launchConfetti();
-      showToast(`🏆 ${style.emoji} ${style.name} wins with ${maxScore} points!`);
+      showToast(`🏆 ${style.emoji} ${teamName(style)} wins with ${maxScore} points!`);
     }
 
     function renderGroupsScoreboard() {
@@ -6146,7 +6165,7 @@ Return ONLY a JSON array, no other text:
         return `
           <div class="bg-white rounded-3xl border-2 ${isLeader ? 'border-amber-400 ring-2 ring-amber-200' : style.border} shadow-md overflow-hidden flex flex-col">
             <div class="bg-gradient-to-r ${style.header} text-white px-4 py-2.5 flex items-center justify-between">
-              <span class="font-en font-extrabold text-sm">${isLeader ? '👑 ' : ''}${style.emoji} ${style.name}</span>
+              <span class="font-en font-extrabold text-sm">${isLeader ? '👑 ' : ''}${style.emoji} ${teamName(style)}</span>
               <span class="bg-white/25 text-xs font-extrabold px-2.5 py-0.5 rounded-full tabular-nums">${score} pts</span>
             </div>
 
@@ -7371,7 +7390,8 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
     function burst(x, y, o) {
       o = o || {};
       var pal = o.palette || PALETTES[Math.floor(Math.random() * PALETTES.length)];
-      var n = o.count || 90, speed = o.speed || (4 + Math.random() * 2.5), type = o.type || ['peony', 'ring', 'willow', 'peony', 'crossette'][Math.floor(Math.random() * 5)];
+      var n = o.count || 110; if (parts.length > 6000) n = Math.round(n * 0.4); else if (parts.length > 3500) n = Math.round(n * 0.7);
+      var speed = o.speed || (4 + Math.random() * 2.5), type = o.type || ['peony', 'ring', 'willow', 'peony', 'crossette'][Math.floor(Math.random() * 5)];
       for (var i = 0; i < n; i++) {
         var a = (Math.PI * 2 * i) / n + (type === 'ring' ? 0 : Math.random() * 0.3);
         var s = type === 'ring' ? speed : speed * (0.25 + Math.random() * 0.85);
@@ -7393,13 +7413,13 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
     function show(ms, perSec, withSound) { until = Math.max(until, performance.now() + ms); rate = perSec || 2; sound = withSound !== false; nextLaunch = 0; start(); }
     function start() { if (!raf) raf = requestAnimationFrame(frame); }
     function frame(t) {
-      if (until && t < until && t >= nextLaunch) { var k = rate > 3 ? 2 : 1; for (var i = 0; i < k; i++) launch(); nextLaunch = t + (1000 / rate) * (0.6 + Math.random() * 0.8); }
+      if (until && t < until && t >= nextLaunch) { var k = rate > 5 ? 3 : rate > 3 ? 2 : 1; for (var i = 0; i < k; i++) launch(); nextLaunch = t + (1000 / rate) * (0.6 + Math.random() * 0.8); }
       ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(0, 0, W, H);
       ctx.globalCompositeOperation = 'lighter';
       for (var r = rockets.length - 1; r >= 0; r--) {
         var R = rockets[r]; R.vy += 0.12; R.x += R.vx; R.y += R.vy;
         ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.arc(R.x, R.y, 2.2, 0, 7); ctx.fill();
-        for (var s = 0; s < 2; s++) parts.push({ x: R.x, y: R.y, vx: (Math.random() - .5) * .6, vy: Math.random() * 1.2, life: .6, decay: .04, g: .02, drag: .96, size: 1.2, col: '#ffcf7a' });
+        for (var s = 0; s < (parts.length > 4000 ? 1 : 2); s++) parts.push({ x: R.x, y: R.y, vx: (Math.random() - .5) * .6, vy: Math.random() * 1.2, life: .6, decay: .04, g: .02, drag: .96, size: 1.2, col: '#ffcf7a' });
         if (R.vy >= -0.6 || R.y <= R.ty) { rockets.splice(r, 1); burst(R.x, R.y); if (sound) boom(0, Math.random() < 0.3); }
       }
       for (var p = parts.length - 1; p >= 0; p--) {
@@ -7409,7 +7429,8 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
         if (P.flash) { var gr = ctx.createRadialGradient(P.x, P.y, 0, P.x, P.y, P.size * (1.4 - P.life)); gr.addColorStop(0, 'rgba(255,247,214,' + (P.life * .55) + ')'); gr.addColorStop(1, 'rgba(255,247,214,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(P.x, P.y, P.size * (1.4 - P.life), 0, 7); ctx.fill(); continue; }
         if (P.glitter && Math.random() < 0.35) continue;
         ctx.globalAlpha = Math.max(0, Math.min(1, P.life * 1.4)); ctx.fillStyle = P.col;
-        ctx.beginPath(); ctx.arc(P.x, P.y, P.size * (0.5 + P.life * 0.5), 0, 7); ctx.fill();
+        var sz = P.size * (0.5 + P.life * 0.5);
+        if (sz < 2.2) ctx.fillRect(P.x - sz, P.y - sz, sz * 2, sz * 2); else { ctx.beginPath(); ctx.arc(P.x, P.y, sz, 0, 7); ctx.fill(); }
       }
       ctx.globalAlpha = 1;
       if (parts.length || rockets.length || (until && t < until)) { raf = requestAnimationFrame(frame); return; }
@@ -7453,8 +7474,10 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
       f.burst(innerWidth * .5, innerHeight * .36, { palette: PALETTES[0], count: 120, type: 'ring', speed: 6 }); boom(0, true);
       setTimeout(function () { f.burst(innerWidth * .25, innerHeight * .3); boom(0); }, 350);
       setTimeout(function () { f.burst(innerWidth * .75, innerHeight * .3); boom(0); }, 650);
-      f.show(2600, 3);
-      if (window.csConfetti) window.csConfetti(2600);
+      setTimeout(function () { f.burst(innerWidth * .15, innerHeight * .4, { count: 140 }); f.burst(innerWidth * .85, innerHeight * .4, { count: 140 }); boom(0, true); }, 950);
+      setTimeout(function () { f.burst(innerWidth * .5, innerHeight * .2, { count: 180, type: 'ring', speed: 7.5, palette: PALETTES[6] }); boom(0, true); }, 1300);
+      f.show(4200, 6.5);
+      if (window.csConfetti) window.csConfetti(3200);
     }
     setTimeout(function () { m.remove(); }, 3500);
   }
@@ -7593,10 +7616,18 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
 
     // fireworks: opening volley, then a long show
     var W = innerWidth, H = innerHeight;
-    [[.5, .3, 0], [.2, .25, 250], [.8, .25, 450], [.35, .18, 750], [.65, .18, 950]].forEach(function (p, i) {
-      o._timers.push(setTimeout(function () { f.burst(W * p[0], H * p[1], { count: 130, speed: 6.5, palette: PALETTES[i % PALETTES.length], type: i === 0 ? 'ring' : null }); boom(0, true); }, p[2]));
+    [[.5, .3, 0], [.2, .25, 200], [.8, .25, 350], [.35, .18, 550], [.65, .18, 700], [.1, .4, 850], [.9, .4, 1000], [.5, .14, 1200]].forEach(function (p, i) {
+      o._timers.push(setTimeout(function () { f.burst(W * p[0], H * p[1], { count: 170, speed: 6.5, palette: PALETTES[i % PALETTES.length], type: i === 0 ? 'ring' : null }); boom(0, true); }, p[2]));
     });
-    f.show(20000, 3.2);
+    f.show(26000, 7);
+    // grand volleys every few seconds
+    [3200, 6500, 10000, 13500, 17000, 21000].forEach(function (ms, v) {
+      o._timers.push(setTimeout(function () {
+        [.12, .3, .5, .7, .88].forEach(function (x, i) {
+          setTimeout(function () { f.burst(W * x, H * (0.14 + Math.random() * 0.22), { count: 150, speed: 6 + Math.random() * 2, palette: PALETTES[(i + v) % PALETTES.length], type: i === 2 ? 'ring' : null }); boom(0, i === 2); }, i * 110);
+        });
+      }, ms));
+    });
     // confetti rain, again and again
     if (window.csConfetti) { window.csConfetti(3200); o._timers.push(setTimeout(function () { window.csConfetti(3200); }, 4500)); o._timers.push(setTimeout(function () { window.csConfetti(3200); }, 9500)); }
     // second applause wave
@@ -7745,11 +7776,22 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
           if (gained) addLog(cls, st.id, gained);
           if (gained > 0) {
             // small firework at the button on every star
-            if (moving()) { var f = fw(); f.burst(lastPt.x, lastPt.y - 10, { small: true, count: 34, speed: 3, type: 'peony' }); }
+            if (moving()) {
+              var f = fw(), bx = lastPt.x, by = lastPt.y - 10;
+              f.burst(bx, by, { small: true, count: 60, speed: 3.6, type: 'peony' });
+              setTimeout(function () { f.burst(bx + (Math.random() * 80 - 40), by - 40 - Math.random() * 40, { small: true, count: 40, speed: 3, type: 'ring' }); }, 180);
+              f.launch(); f.launch();
+            }
             // milestones: every 5 stars fireworks, every 10 a bigger show
             var crossed5 = Math.floor((st.stars || 0) / 5) > Math.floor(before / 5);
             var crossed10 = Math.floor((st.stars || 0) / 10) > Math.floor(before / 10);
-            if (crossed5 && moving()) setTimeout(function () { var f2 = fw(); f2.show(crossed10 ? 4200 : 2400, crossed10 ? 4 : 2.6); f2.burst(innerWidth / 2, innerHeight * .3, { count: 140, type: 'ring', speed: 6.5, palette: PALETTES[0] }); boom(0, true); }, 450);
+            if (crossed5 && moving()) setTimeout(function () {
+              var f2 = fw(), W = innerWidth, H = innerHeight;
+              f2.show(crossed10 ? 8000 : 5000, crossed10 ? 8 : 5.5);
+              [[.5, .28, 0, 'ring'], [.25, .25, 200], [.75, .25, 350], [.38, .18, 550], [.62, .18, 700]].concat(crossed10 ? [[.15, .35, 900], [.85, .35, 1050], [.5, .15, 1250, 'ring']] : []).forEach(function (q, i) {
+                setTimeout(function () { f2.burst(W * q[0], H * q[1], { count: 160, type: q[3] || null, speed: 6.5, palette: PALETTES[i % PALETTES.length] }); boom(0, true); }, q[2]);
+              });
+            }, 450);
             // a new #1 in the class
             var leaderNow = soleLeader(cls);
             if (leaderNow === st.id && leaderBefore !== st.id) { var wait = crossed5 ? 3000 : (window.__csGiftInProgress ? 2000 : 0); setTimeout(function () { enqueue(function () { leaderMoment(st); }, 3600); }, wait); }
