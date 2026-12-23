@@ -127,6 +127,19 @@ body{font-family:'Plus Jakarta Sans','Cairo',system-ui,-apple-system,sans-serif}
 
   #yt-frame-wrap.yt-big{position:fixed;inset:0;z-index:9999;border-radius:0;border:0;min-height:0}
   #yt-frame-wrap:fullscreen{border-radius:0;border:0}
+  #pin-dialog{position:fixed;inset:0;z-index:10000;background:rgba(2,6,23,.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px}
+  #pin-dialog .pin-box{background:#fff;border-radius:24px;box-shadow:0 25px 60px rgba(0,0,0,.35);width:100%;max-width:320px;padding:22px;display:flex;flex-direction:column;gap:12px;text-align:center;font-family:'Cairo',sans-serif}
+  #pin-dialog .pin-t{font-weight:900;font-size:17px;color:#0f172a}
+  #pin-dialog .pin-s{font-weight:700;font-size:12px;color:#64748b}
+  #pin-dialog .pin-in{width:100%;text-align:center;letter-spacing:.4em;font-size:24px;font-weight:900;background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;padding:8px;outline:none;box-sizing:border-box}
+  #pin-dialog .pin-in:focus{border-color:#6366f1}
+  #pin-dialog .pin-in::placeholder{letter-spacing:normal;font-size:14px;font-weight:700}
+  #pin-dialog .pin-err{font-size:12px;font-weight:800;color:#e11d48;min-height:16px}
+  #pin-dialog .pin-row{display:flex;gap:8px}
+  #pin-dialog .pin-btn{flex:1;font-size:14px;font-weight:800;padding:9px;border-radius:14px;cursor:pointer;border:0}
+  #pin-dialog .pin-sec{background:#f1f5f9;color:#334155}
+  #pin-dialog .pin-pri{background:#4f46e5;color:#fff}
+  #pin-dialog .pin-link{font-size:12px;font-weight:800;color:#4f46e5;background:none;border:0;cursor:pointer}
 </style>
   <style id="cert-styles">
     /* ==========================================================================
@@ -1304,6 +1317,7 @@ body{font-family:'Plus Jakarta Sans','Cairo',system-ui,-apple-system,sans-serif}
         <select id="db-status-filter" onchange="renderUsersDatabaseTable()" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-extrabold text-slate-700">
           <option value="all">All Statuses</option>
           <option value="active">Active Only</option>
+          <option value="pending">Waiting for approval</option>
           <option value="blocked">Suspended Only</option>
         </select>
       </div>
@@ -1523,7 +1537,7 @@ window.addEventListener('resize',fit);window.addEventListener('load',fit);if(win
     'Enter at least 1 second.': 'أدخل ثانية واحدة على الأقل.', 'Generate a topic first.': 'ولّد موضوعاً أولاً.', 'Invalid backup JSON file format.': 'صيغة ملف النسخة الاحتياطية غير صالحة.', 'Login logs exported (CSV) 📋': 'تم تصدير سجل الدخول (CSV) 📋',
     'Microphone permission denied or unavailable.': 'تم رفض إذن الميكروفون أو أنه غير متاح.', 'Open a presentation first.': 'افتح عرضاً تقديمياً أولاً.', 'Opening in the Presentation Viewer 🎞️': 'جارٍ الفتح في عارض العروض 🎞️',
     'Paste a YouTube link or search a title from the library.': 'الصق رابط يوتيوب أو ابحث عن عنوان من المكتبة.',
-    'Search YouTube or paste a link...': 'ابحث في يوتيوب أو الصق رابط...', 'Search YouTube or paste a video link above': 'ابحث في يوتيوب أو الصق رابط فيديو في الأعلى', 'Save': 'حفظ', '★ Saved': '★ تم الحفظ', 'Remove': 'حذف', 'YouTube search is not switched on for the server key yet (or today’s free quota is used up). Tap “Open in YouTube”, copy the video link, and paste it here.': 'بحث يوتيوب غير مفعّل بعد في مفتاح السيرفر (أو انتهت الحصة المجانية لليوم). اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', '⛶ Full screen': '⛶ ملء الشاشة', '↗ YouTube': '↗ يوتيوب', 'Full screen': 'ملء الشاشة', 'Open on YouTube': 'افتح في يوتيوب', '🔎 Search': '🔎 بحث', 'Searching YouTube…': 'جاري البحث في يوتيوب…', 'Open in YouTube': 'افتح في يوتيوب', 'Close': 'إغلاق', 'No videos found.': 'ما لقينا فيديوهات.', 'Sign in with your teacher account to search all of YouTube. Or tap “Open in YouTube”, copy the video link, and paste it here.': 'سجّل دخول بحساب المعلم عشان تبحث في يوتيوب كله. أو اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', 'YouTube search is not ready on the server yet. Tap “Open in YouTube”, copy the video link, and paste it here.': 'بحث يوتيوب لسه مو جاهز في السيرفر. اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', 'Photo removed.': 'تمت إزالة الصورة.', 'Playing YouTube video ▶': 'تشغيل فيديو يوتيوب ▶',
+    'Search YouTube or paste a link...': 'ابحث في يوتيوب أو الصق رابط...', 'Set a teacher PIN': 'عيّن رقماً سرياً للمعلم', 'Teacher PIN': 'الرقم السري للمعلم', 'Students will need this PIN to leave Student View. Use 4 to 8 digits.': 'لن يخرج أحد من وضع الطالب بدون هذا الرقم. استخدم من 4 إلى 8 أرقام.', 'Enter your PIN to return to Teacher Mode.': 'اكتب الرقم السري للرجوع لوضع المعلم.', 'Repeat PIN': 'أعد كتابة الرقم', 'Save PIN': 'حفظ الرقم', 'Unlock': 'فتح', 'Forgot PIN?': 'نسيت الرقم السري؟', 'Use 4 to 8 digits.': 'استخدم من 4 إلى 8 أرقام.', 'The two PINs are not the same.': 'الرقمان غير متطابقين.', 'Wrong PIN.': 'الرقم السري غير صحيح.', '🔒 Student View': '🔒 وضع الطالب', 'Waiting for approval': 'بانتظار الموافقة', '✓ Approve': '✓ موافقة', 'Account approved ✓': 'تمت الموافقة على الحساب ✓', 'Your account is waiting for the administrator to approve it. Try again after approval.': 'حسابك بانتظار موافقة المدير. حاول مرة ثانية بعد الموافقة.', 'No teacher account is signed in on this device. To reset the PIN, clear this site’s data in the browser settings.': 'لا يوجد حساب معلم مسجّل في هذا الجهاز. لإعادة تعيين الرقم السري امسح بيانات الموقع من إعدادات المتصفح.', 'Could not confirm your account. Try again.': 'تعذّر التحقق من حسابك. حاول مرة ثانية.', 'PIN saved — Student View is locked 🔒': 'تم حفظ الرقم — وضع الطالب مقفل 🔒', 'PIN removed. Set a new one next time you open Student View.': 'تم حذف الرقم السري. عيّن رقماً جديداً عند فتح وضع الطالب.', 'Student Projection View Active 🔒': 'وضع عرض الطالب مفعّل 🔒', 'Search YouTube or paste a video link above': 'ابحث في يوتيوب أو الصق رابط فيديو في الأعلى', 'Save': 'حفظ', '★ Saved': '★ تم الحفظ', 'Remove': 'حذف', 'YouTube search is not switched on for the server key yet (or today’s free quota is used up). Tap “Open in YouTube”, copy the video link, and paste it here.': 'بحث يوتيوب غير مفعّل بعد في مفتاح السيرفر (أو انتهت الحصة المجانية لليوم). اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', '⛶ Full screen': '⛶ ملء الشاشة', '↗ YouTube': '↗ يوتيوب', 'Full screen': 'ملء الشاشة', 'Open on YouTube': 'افتح في يوتيوب', '🔎 Search': '🔎 بحث', 'Searching YouTube…': 'جاري البحث في يوتيوب…', 'Open in YouTube': 'افتح في يوتيوب', 'Close': 'إغلاق', 'No videos found.': 'ما لقينا فيديوهات.', 'Sign in with your teacher account to search all of YouTube. Or tap “Open in YouTube”, copy the video link, and paste it here.': 'سجّل دخول بحساب المعلم عشان تبحث في يوتيوب كله. أو اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', 'YouTube search is not ready on the server yet. Tap “Open in YouTube”, copy the video link, and paste it here.': 'بحث يوتيوب لسه مو جاهز في السيرفر. اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', 'Photo removed.': 'تمت إزالة الصورة.', 'Playing YouTube video ▶': 'تشغيل فيديو يوتيوب ▶',
     'Please allow pop-ups to print the report.': 'الرجاء السماح بالنوافذ المنبثقة لطباعة التقرير.', 'Please choose a .pptx file (in PowerPoint: Save As → PowerPoint Presentation).': 'الرجاء اختيار ملف ‎.pptx‎ (في باوربوينت: حفظ باسم ← عرض باوربوينت).',
     'Please enter a class name.': 'الرجاء إدخال اسم الفصل.', 'Profile & AI settings saved ✓': 'تم حفظ الملف الشخصي وإعدادات الذكاء الاصطناعي ✓', 'Spin the wheel to pick a student first!': 'أدِر العجلة لاختيار طالب أولاً!',
     'Student Performance Report exported (CSV) 📊✓': 'تم تصدير تقرير أداء الطلاب (CSV) 📊✓', 'Switch back to Teacher Mode to make edits.': 'ارجع إلى وضع المعلم لإجراء التعديلات.', 'Team scores reset to 0.': 'تم تصفير نقاط الفرق.',
@@ -1790,9 +1804,9 @@ window.addEventListener('resize',fit);window.addEventListener('load',fit);if(win
       },
       */
 
-      // The email that becomes the FIRST administrator (must be a verified email, e.g. your Google account).
-      // The SAME email must be written inside firestore.rules (see setup guide).
-      ownerEmail: 'mohamedmohsin2025@gmail.com',
+      // SHA-256 of the email that becomes the FIRST administrator (the email itself is not stored here).
+      // The same email must be written inside firestore.rules (see setup guide).
+      ownerEmailSha256: 'ac0f651efa72f573c8ee6320896645e9ffe8a1ecb42423596ea27bf8981f026b',
 
       // URL of the AI proxy (Cloudflare Worker) that keeps your Gemini key secret.
       // When set, every teacher gets AI automatically without entering a key.
@@ -1928,8 +1942,10 @@ window.addEventListener('resize',fit);window.addEventListener('load',fit);if(win
           const s = await fb.f.getDoc(dref('admins', fbUser.uid));
           if (s.exists()) return true;
         } catch (e) {}
-        const owner = (CLASSSPARK_CONFIG.ownerEmail || '').trim().toLowerCase();
-        if (owner && email === owner && fbUser.emailVerified) {
+        const ownerHash = (CLASSSPARK_CONFIG.ownerEmailSha256 || '').toLowerCase();
+        let emailHash = '';
+        try { emailHash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email)))].map(b => b.toString(16).padStart(2, '0')).join(''); } catch (e) {}
+        if (ownerHash && emailHash === ownerHash && fbUser.emailVerified) {
           try {
             await fb.f.setDoc(dref('admins', fbUser.uid), { email, grantedBy: 'owner-claim', grantedAt: Date.now() });
             return true;
@@ -1959,7 +1975,7 @@ window.addEventListener('resize',fit);window.addEventListener('load',fit);if(win
             name: fbUser.displayName || pendingSignupName || email.split('@')[0] || 'Teacher',
             email, photoURL: fbUser.photoURL || '',
             provider: fbUser.providerData?.[0]?.providerId || 'password',
-            blocked: false, registeredAt: now, lastLoginAt: now, visitCount: 1, deviceInfo: device
+            blocked: false, approved: false, registeredAt: now, lastLoginAt: now, visitCount: 1, deviceInfo: device
           };
           try { await fb.f.setDoc(ref, rec); } catch (e) {}
         }
@@ -2043,6 +2059,12 @@ window.addEventListener('resize',fit);window.addEventListener('load',fit);if(win
                 await fb.a.signOut(fb.auth);
                 currentUser = null;
                 cb(null, { cloud: true, error: 'This account has been suspended by the administrator.' });
+                return;
+              }
+              if (rec.approved === false && !rec.isAdmin) {
+                await fb.a.signOut(fb.auth);
+                currentUser = null;
+                cb(null, { cloud: true, error: 'Your account is waiting for the administrator to approve it. Try again after approval.' });
                 return;
               }
               currentUser = rec;
@@ -2155,6 +2177,19 @@ window.addEventListener('resize',fit);window.addEventListener('load',fit);if(win
           if (!fb) return true;
           try { await fb.f.updateDoc(dref('users_database', uid), { blocked: Boolean(blocked) }); return true; } catch (e) { return false; }
         },
+        async setUserApproved(uid, approved) {
+          if (!fb) return true;
+          try { await fb.f.updateDoc(dref('users_database', uid), { approved: Boolean(approved) }); return true; } catch (e) { return false; }
+        },
+        /* ask the signed-in teacher to prove it is really them (used to reset the teacher PIN) */
+        async reauth(password) {
+          if (!fb || !fb.auth.currentUser) throw new Error('no account');
+          const u = fb.auth.currentUser, prov = (u.providerData[0] || {}).providerId;
+          if (prov === 'google.com') await fb.a.reauthenticateWithPopup(u, new fb.a.GoogleAuthProvider());
+          else await fb.a.reauthenticateWithCredential(u, fb.a.EmailAuthProvider.credential(u.email, password || ''));
+          return true;
+        },
+        reauthNeedsPassword() { const u = fb && fb.auth.currentUser; return !!u && (u.providerData[0] || {}).providerId !== 'google.com'; },
         async setUserAdmin(uid, email, makeAdmin) {
           if (!fb) return true;
           try {
@@ -2745,13 +2780,97 @@ function bookPromptBlock(u) {
       return true;
     }
 
-    function toggleStudentViewMode() {
-      teacherMode = !teacherMode;
+    /* Student view is locked with a teacher PIN, and stays on after a page refresh. */
+    const PIN_KEY = 'cs-teacher-pin', SV_KEY = 'cs-student-view';
+    let pinFails = 0, pinLockUntil = 0;
+    async function pinHash(pin) {
+      const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('classspark-pin:' + pin));
+      return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function applyViewMode(teacher) {
+      teacherMode = teacher;
       document.body.classList.toggle('student-view', !teacherMode);
       const btn = document.getElementById('view-mode-btn');
-      if (btn) btn.textContent = teacherMode ? '👁️ Teacher' : '🎓 Student View';
-      showToast(teacherMode ? 'Teacher Controls Active' : 'Student Projection View Active');
+      if (btn) btn.textContent = teacherMode ? '👁️ Teacher' : '🔒 Student View';
+      try { teacher ? localStorage.removeItem(SV_KEY) : localStorage.setItem(SV_KEY, '1'); } catch (e) {}
     }
+    function toggleStudentViewMode() {
+      if (teacherMode) {
+        let has = false; try { has = !!localStorage.getItem(PIN_KEY); } catch (e) {}
+        if (has) { applyViewMode(false); showToast('Student Projection View Active 🔒'); }
+        else openPinDialog('create');
+      } else openPinDialog('unlock');
+    }
+    function openPinDialog(mode) {
+      closePinDialog();
+      const isCreate = mode === 'create';
+      const d = document.createElement('div');
+      d.id = 'pin-dialog';
+      d.innerHTML = `<form class="pin-box" onsubmit="event.preventDefault(); submitPinDialog('${mode}')">
+        <div style="font-size:34px;line-height:1">🔒</div>
+        <div class="pin-t">${isCreate ? '<span>Set a teacher PIN</span>' : '<span>Teacher PIN</span>'}</div>
+        <div class="pin-s">${isCreate ? '<span>Students will need this PIN to leave Student View. Use 4 to 8 digits.</span>' : '<span>Enter your PIN to return to Teacher Mode.</span>'}</div>
+        <input id="pin-input-1" class="pin-in" type="password" inputmode="numeric" autocomplete="off" maxlength="8" />
+        ${isCreate ? `<input id="pin-input-2" class="pin-in" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Repeat PIN" />` : ''}
+        <div id="pin-error" class="pin-err"></div>
+        <div class="pin-row">
+          <button type="button" onclick="closePinDialog()" class="pin-btn pin-sec"><span>Cancel</span></button>
+          <button type="submit" class="pin-btn pin-pri"><span>${isCreate ? 'Save PIN' : 'Unlock'}</span></button>
+        </div>
+        ${isCreate ? '' : '<button type="button" onclick="forgotTeacherPin()" class="pin-link"><span>Forgot PIN?</span></button>'}
+      </form>`;
+      document.body.appendChild(d);
+      setTimeout(() => document.getElementById('pin-input-1')?.focus(), 50);
+    }
+    function closePinDialog() { document.getElementById('pin-dialog')?.remove(); }
+    async function submitPinDialog(mode) {
+      const v1 = (document.getElementById('pin-input-1')?.value || '').trim();
+      const err = document.getElementById('pin-error');
+      const say = t => { if (err) err.textContent = t; };
+      if (mode === 'create') {
+        const v2 = (document.getElementById('pin-input-2')?.value || '').trim();
+        if (!/^\d{4,8}$/.test(v1)) return say('Use 4 to 8 digits.');
+        if (v1 !== v2) return say('The two PINs are not the same.');
+        try { localStorage.setItem(PIN_KEY, await pinHash(v1)); } catch (e) { return say('Could not save the PIN on this device.'); }
+        closePinDialog(); applyViewMode(false); showToast('PIN saved — Student View is locked 🔒');
+        return;
+      }
+      if (Date.now() < pinLockUntil) return say('Too many tries. Wait ' + Math.ceil((pinLockUntil - Date.now()) / 1000) + ' seconds.');
+      let saved = ''; try { saved = localStorage.getItem(PIN_KEY) || ''; } catch (e) {}
+      if (saved && (await pinHash(v1)) === saved) {
+        pinFails = 0; closePinDialog(); applyViewMode(true); showToast('Teacher Controls Active');
+      } else {
+        pinFails++;
+        if (pinFails >= 5) { pinLockUntil = Date.now() + 30000; pinFails = 0; }
+        say('Wrong PIN.');
+        const i = document.getElementById('pin-input-1'); if (i) { i.value = ''; i.focus(); }
+      }
+    }
+    async function forgotTeacherPin() {
+      const err = document.getElementById('pin-error');
+      const u = window.CloudSync && CloudSync.getUser ? CloudSync.getUser() : null;
+      if (!u || u.local) {
+        if (err) err.textContent = 'No teacher account is signed in on this device. To reset the PIN, clear this site’s data in the browser settings.';
+        return;
+      }
+      try {
+        let pw = '';
+        if (CloudSync.reauthNeedsPassword()) {
+          pw = prompt(getAppLanguage && getAppLanguage() === 'ar' ? 'اكتب كلمة مرور حسابك لإعادة تعيين الرقم السري:' : 'Enter your account password to reset the PIN:') || '';
+          if (!pw) return;
+        }
+        await CloudSync.reauth(pw);
+        try { localStorage.removeItem(PIN_KEY); } catch (e) {}
+        closePinDialog(); applyViewMode(true); showToast('PIN removed. Set a new one next time you open Student View.');
+      } catch (e) {
+        if (err) err.textContent = 'Could not confirm your account. Try again.';
+      }
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      let sv = false, has = false;
+      try { sv = localStorage.getItem(SV_KEY) === '1'; has = !!localStorage.getItem(PIN_KEY); } catch (e) {}
+      if (sv && has) applyViewMode(false);
+    });
 
     function updateSaveIndicator(text, busy = false) {
       const el = document.getElementById('save-indicator');
@@ -3158,11 +3277,12 @@ function bookPromptBlock(u) {
 
       const total = cachedUsersDbList.length;
       const admins = cachedUsersDbList.filter(u => u.isAdmin).length;
-      setText('db-summary', `${total} account(s) · ${admins} administrator(s)`);
+      const pending = cachedUsersDbList.filter(u => u.approved === false && !u.isAdmin && !u.blocked).length;
+      setText('db-summary', `${total} account(s) · ${admins} administrator(s)` + (pending ? ` · ${pending} waiting for approval` : ''));
 
       const filtered = cachedUsersDbList.filter(u => {
         const matchesQuery = !q || (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q) || (u.deviceInfo || '').toLowerCase().includes(q);
-        const matchesStatus = statusFilter === 'all' || (statusFilter === 'active' && !u.blocked) || (statusFilter === 'blocked' && u.blocked);
+        const matchesStatus = statusFilter === 'all' || (statusFilter === 'active' && !u.blocked && u.approved !== false) || (statusFilter === 'blocked' && u.blocked) || (statusFilter === 'pending' && u.approved === false && !u.isAdmin);
         return matchesQuery && matchesStatus;
       });
 
@@ -3179,19 +3299,27 @@ function bookPromptBlock(u) {
             <td class="py-2.5 px-3 font-extrabold text-slate-900">${escapeHtml(u.name || '—')}${isMe ? ' <span class="text-[10px] text-slate-400 font-bold">(you)</span>' : ''}</td>
             <td class="py-2.5 px-3 font-mono text-[11px]">${escapeHtml(u.email || '—')}</td>
             <td class="py-2.5 px-3">${u.isAdmin ? '<span class="bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full text-[10px] font-extrabold">Admin 👑</span>' : '<span class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full text-[10px] font-extrabold">Teacher 👨‍🏫</span>'}</td>
-            <td class="py-2.5 px-3">${u.blocked ? '<span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full text-[10px] font-extrabold">Suspended</span>' : '<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full text-[10px] font-extrabold">Active</span>'}</td>
+            <td class="py-2.5 px-3">${u.blocked ? '<span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full text-[10px] font-extrabold">Suspended</span>' : (u.approved === false && !u.isAdmin) ? '<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full text-[10px] font-extrabold">Waiting for approval</span>' : '<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full text-[10px] font-extrabold">Active</span>'}</td>
             <td class="py-2.5 px-3 text-[11px] tabular-nums text-slate-600">${formatDateTimeShort(u.registeredAt)}</td>
             <td class="py-2.5 px-3 text-[11px] tabular-nums text-slate-600">${formatDateTimeShort(u.lastLoginAt)}</td>
             <td class="py-2.5 px-3 text-center font-extrabold tabular-nums">${u.visitCount || 1}</td>
             <td class="py-2.5 px-3 text-[11px] text-slate-500">${escapeHtml(u.deviceInfo || '—')}</td>
             <td class="py-2.5 px-3 text-center whitespace-nowrap">
               ${u.local ? '<span class="text-[10px] font-bold text-slate-400">Local</span>' : `
+                ${(u.approved === false && !u.isAdmin) ? `<button onclick="approveUser('${uid}')" class="bg-emerald-500 text-white hover:bg-emerald-600 text-[10px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer mr-1">✓ Approve</button>` : ''}
                 <button onclick="toggleUserAdmin('${uid}', ${!u.isAdmin})" class="${u.isAdmin ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-amber-100 text-amber-900 hover:bg-amber-200'} text-[10px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer">${u.isAdmin ? 'Remove admin' : 'Make admin'}</button>
                 ${isMe ? '' : `<button onclick="toggleUserBlockedStatus('${uid}', ${!u.blocked})" class="${u.blocked ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-rose-100 text-rose-700 hover:bg-rose-200'} text-[10px] font-extrabold px-2.5 py-1 rounded-lg cursor-pointer ml-1">${u.blocked ? 'Unblock' : 'Suspend'}</button>`}
               `}
             </td>
           </tr>`;
       }).join('');
+    }
+
+    async function approveUser(uid) {
+      if (!(await verifyOwnerBeforeDbAccess())) return;
+      const ok = await CloudSync.setUserApproved(uid, true);
+      await refreshUsersDatabase();
+      showToast(ok ? 'Account approved ✓' : 'Could not update — check Firestore rules.');
     }
 
     async function toggleUserBlockedStatus(uid, blocked) {
