@@ -2515,12 +2515,16 @@ function bookPromptBlock(u) {
         lessonTitle: c.lessonTitle || 'Unit 1',
         whiteboardDataUrl: c.whiteboardDataUrl || '',
         savedVideos: Array.isArray(c.savedVideos) ? c.savedVideos : [],
+        attendance: (c.attendance && typeof c.attendance === 'object')
+          ? { date: String(c.attendance.date || ''), absent: Array.isArray(c.attendance.absent) ? c.attendance.absent.map(String) : [] }
+          : { date: '', absent: [] },
         students: Array.isArray(c.students) ? c.students.map((s, sIdx) => ({
           id: s.id || (Date.now() + sIdx),
           name: properName(s.name) || 'Student',
           stars: Number(s.stars) || 0,
           reachedAt: Number(s.reachedAt) || Date.now(),
           photo: s.photo || '',
+          gifts: Array.isArray(s.gifts) ? s.gifts.slice(-30) : [],
           metrics: {
             participation: Number(s.metrics?.participation) || 4,
             behavior: Number(s.metrics?.behavior) || 4,
@@ -2542,6 +2546,7 @@ function bookPromptBlock(u) {
         lastTimerSeconds: Number(raw.lastTimerSeconds) || 120,
         recentTopics: Array.isArray(raw.recentTopics) ? raw.recentTopics.slice(0, 8) : [],
         presentations: Array.isArray(raw.presentations) ? raw.presentations : [],
+        customGifts: Array.isArray(raw.customGifts) ? raw.customGifts.slice(0, 24) : [],
         classes
       };
     }
@@ -3423,14 +3428,81 @@ function bookPromptBlock(u) {
       return list.slice().sort((a, b) => ((b.stars || 0) - (a.stars || 0)) || String(a.name || '').localeCompare(String(b.name || '')));
     }
 
+    // ---------- Attendance (resets automatically every new day) ----------
+    function csIsAr() { return document.documentElement.lang === 'ar'; }
+    function todayKey() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+    function getAttendance(cls) {
+      cls = cls || getActiveClass();
+      if (!cls.attendance || cls.attendance.date !== todayKey()) cls.attendance = { date: todayKey(), absent: [] };
+      return cls.attendance;
+    }
+    function isPresent(st, cls) { return !getAttendance(cls).absent.includes(String(st.id)); }
+    function presentStudents(cls) { cls = cls || getActiveClass(); return cls.students.filter(s => isPresent(s, cls)); }
+    function refreshAfterAttendance() {
+      starOrderHold.until = 0;
+      renderStudentsList(); renderStarBoards(); renderMiniWheel();
+      saveAppState(true);
+    }
+    function toggleAttendance(studentId) {
+      if (!requireTeacherPermission()) return;
+      const a = getAttendance();
+      const k = String(studentId);
+      const i = a.absent.indexOf(k);
+      if (i >= 0) a.absent.splice(i, 1); else a.absent.push(k);
+      if (i < 0 && lastWheelWinner && String(lastWheelWinner.id) === k) lastWheelWinner = null;
+      refreshAfterAttendance();
+    }
+    function markAllPresent() {
+      if (!requireTeacherPermission()) return;
+      getAttendance().absent = [];
+      refreshAfterAttendance();
+      showToast(csIsAr() ? 'تم تحضير جميع الطلاب ✓' : 'Everyone marked present ✓');
+    }
+
+    // Present first, then most stars. While the teacher is still tapping +/−, keep the old order
+    // and only move the student to the new place a moment after the last tap.
+    const starOrderHold = { until: 0, orders: {}, timer: null };
+    function orderStudents(list, key) {
+      const cls = getActiveClass();
+      let out = list.slice().sort((a, b) =>
+        ((isPresent(b, cls) ? 1 : 0) - (isPresent(a, cls) ? 1 : 0)) ||
+        ((b.stars || 0) - (a.stars || 0)) ||
+        String(a.name || '').localeCompare(String(b.name || '')));
+      const prev = starOrderHold.orders[key];
+      if (Date.now() < starOrderHold.until && prev) {
+        const pos = new Map(prev.map((id, i) => [id, i]));
+        const fresh = new Map(out.map((s, i) => [String(s.id), i]));
+        out = out.slice().sort((a, b) => {
+          const pa = pos.has(String(a.id)) ? pos.get(String(a.id)) : 1e6 + fresh.get(String(a.id));
+          const pb = pos.has(String(b.id)) ? pos.get(String(b.id)) : 1e6 + fresh.get(String(b.id));
+          return pa - pb;
+        });
+      }
+      starOrderHold.orders[key] = out.map(s => String(s.id));
+      return out;
+    }
+    function holdStarOrder() {
+      starOrderHold.until = Date.now() + 1400;
+      clearTimeout(starOrderHold.timer);
+      starOrderHold.timer = setTimeout(() => {
+        starOrderHold.until = 0;
+        renderStudentsList();
+        renderStarBoards();
+      }, 1450);
+    }
+
     function renderStudentsList() {
       const cls = getActiveClass();
       const container = byId('students-list-container');
       const countEl = byId('class-student-count');
-      if (countEl) countEl.textContent = cls.students.length;
+      const presentCount = presentStudents(cls).length;
+      if (countEl) {
+        countEl.textContent = presentCount === cls.students.length ? cls.students.length : `${presentCount}/${cls.students.length}`;
+        countEl.title = csIsAr() ? `الحاضرون: ${presentCount} من ${cls.students.length}` : `Present: ${presentCount} of ${cls.students.length}`;
+      }
       if (!container) return;
 
-      const filtered = sortByStars(cls.students.filter(s => !studentSearchQuery || s.name.toLowerCase().includes(studentSearchQuery)));
+      const filtered = orderStudents(cls.students.filter(s => !studentSearchQuery || s.name.toLowerCase().includes(studentSearchQuery)), 'list');
       if (!filtered.length) {
         container.innerHTML = cls.students.length
           ? `<div class="text-center py-6 text-xs font-bold text-slate-400">No matching students.</div>`
@@ -3438,22 +3510,41 @@ function bookPromptBlock(u) {
         return;
       }
 
-      container.innerHTML = filtered.map(st => `
-        <div class="bg-slate-50/90 hover:bg-indigo-50/60 border border-slate-200/80 rounded-2xl px-2.5 py-1.5 flex items-center justify-between gap-2 transition">
-          <div class="flex items-center gap-2 min-w-0">
-            ${renderEditableAvatar(st, 'w-8 h-8 text-xs')}
+      const ar = csIsAr();
+      const absentCount = cls.students.length - presentCount;
+      let dividerDone = false;
+      container.innerHTML = filtered.map(st => {
+        const here = isPresent(st, cls);
+        let divider = '';
+        if (!here && !dividerDone) {
+          dividerDone = true;
+          divider = `
+        <div class="cs-absent-divider flex items-center gap-2 pt-1 pb-0.5">
+          <span class="h-px flex-1 bg-slate-200"></span>
+          <span class="text-[10px] font-extrabold text-slate-400">${ar ? `غائبون (${absentCount})` : `Absent (${absentCount})`}</span>
+          <button onclick="markAllPresent()" class="teacher-only text-[10px] font-extrabold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-md px-1.5 py-0.5 cursor-pointer">${ar ? '✓ تحضير الكل' : '✓ All present'}</button>
+          <span class="h-px flex-1 bg-slate-200"></span>
+        </div>`;
+        }
+        const gifts = Array.isArray(st.gifts) ? st.gifts.slice(-4).map(g => escapeHtml(g.e || '🎁')).join('') : '';
+        return divider + `
+        <div class="${here ? 'bg-slate-50/90 hover:bg-indigo-50/60 border-slate-200/80' : 'bg-slate-100/60 border-dashed border-slate-200 opacity-60'} border rounded-2xl px-2 py-1.5 flex items-center justify-between gap-1.5 transition">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <button onclick="toggleAttendance(${st.id})" title="${ar ? (here ? 'حاضر — اضغط لتسجيله غائب' : 'غائب — اضغط لتسجيله حاضر') : (here ? 'Present — tap to mark absent' : 'Absent — tap to mark present')}" class="teacher-only w-5 h-5 shrink-0 rounded-md text-[11px] font-black flex items-center justify-center cursor-pointer active:scale-90 transition ${here ? 'bg-teal-500 hover:bg-teal-600 text-white' : 'bg-white border-2 border-slate-300 text-slate-300 hover:border-teal-400'}">${here ? '✓' : ''}</button>
+            <div class="${here ? '' : 'grayscale'}">${renderEditableAvatar(st, 'w-8 h-8 text-xs')}</div>
             <div class="min-w-0">
               <div class="font-extrabold text-xs text-slate-800 truncate">${escapeHtml(st.name)}</div>
-              <div class="text-[10px] font-extrabold text-amber-600 tabular-nums">⭐ ${st.stars || 0}</div>
+              <div class="text-[10px] font-extrabold text-amber-600 tabular-nums flex items-center gap-1 min-w-0"><span>⭐ ${st.stars || 0}</span>${here ? (gifts ? `<span class="text-[11px] leading-none" title="${ar ? 'آخر الهدايا' : 'Latest gifts'}">${gifts}</span>` : '') : `<span class="text-rose-500">${ar ? 'غائب' : 'Absent'}</span>`}</div>
             </div>
           </div>
           <div class="teacher-only flex items-center gap-1 shrink-0">
             <button onclick="changeStudentStars(${st.id}, -1)" class="w-6 h-6 rounded-lg bg-white hover:bg-rose-100 text-rose-600 border border-slate-200 text-xs font-black flex items-center justify-center cursor-pointer">−</button>
             <button onclick="changeStudentStars(${st.id}, 1)" class="w-7 h-6 rounded-lg bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs font-black flex items-center justify-center cursor-pointer active:scale-95">+</button>
+            <button onclick="openGiftMenu(${st.id}, this)" title="${ar ? 'هدية تحفيزية' : 'Reward gift'}" class="w-6 h-6 rounded-lg bg-white hover:bg-pink-50 text-[12px] border border-pink-200 flex items-center justify-center cursor-pointer active:scale-95">🎁</button>
             <button onclick="openCertificateModal(${st.id})" title="Issue certificate" class="w-6 h-6 rounded-lg bg-white hover:bg-teal-50 text-teal-700 border border-teal-200 text-[12px] flex items-center justify-center cursor-pointer active:scale-95">🏅</button>
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
     function changeStudentStars(studentId, delta) {
@@ -3466,10 +3557,152 @@ function bookPromptBlock(u) {
         st.reachedAt = Date.now();
         SoundEngine.play('star');
       }
+      holdStarOrder();
       renderStudentsList();
       renderHeroSpotlight();
       renderStarBoards();
       saveAppState(true);
+    }
+
+    // ==================== Reward gifts ====================
+    const DEFAULT_GIFTS = [
+      { id: 'medal',   e: '🏅', en: 'Champion medal',    ar: 'وسام البطل',      stars: 3 },
+      { id: 'leader',  e: '👑', en: 'Leader of the day', ar: 'قائد اليوم',      stars: 3 },
+      { id: 'candy',   e: '🍬', en: 'Sweet treat',       ar: 'حلوى',            stars: 2 },
+      { id: 'play',    e: '⏰', en: 'Extra play time',   ar: 'وقت لعب إضافي',   stars: 2 },
+      { id: 'seat',    e: '🪑', en: 'Special seat',      ar: 'مقعد مميز',       stars: 2 },
+      { id: 'story',   e: '📚', en: 'Picks the story',   ar: 'يختار القصة',     stars: 2 },
+      { id: 'sticker', e: '🌟', en: 'Sticker',           ar: 'ملصق',            stars: 1 },
+      { id: 'helper',  e: '🤝', en: "Teacher's helper",  ar: 'مساعد المعلم',    stars: 1 }
+    ];
+    let giftMenuStudentId = null;
+
+    function allGifts() {
+      const custom = (appState.customGifts || []).map(g => ({ ...g, custom: true }));
+      return [...DEFAULT_GIFTS, ...custom];
+    }
+    function giftName(g) { return g.custom ? g.name : (csIsAr() ? g.ar : g.en); }
+
+    function closeGiftMenu() {
+      document.getElementById('cs-gift-menu')?.remove();
+      document.removeEventListener('pointerdown', giftOutsideClose, true);
+      giftMenuStudentId = null;
+    }
+    function giftOutsideClose(e) {
+      const m = document.getElementById('cs-gift-menu');
+      if (m && !m.contains(e.target) && !e.target.closest('[onclick^="openGiftMenu"]')) closeGiftMenu();
+    }
+
+    function openGiftMenu(studentId, anchor) {
+      if (!requireTeacherPermission()) return;
+      const st = getActiveClass().students.find(s => s.id === studentId);
+      if (!st) return;
+      if (giftMenuStudentId === studentId) { closeGiftMenu(); return; }
+      closeGiftMenu();
+      giftMenuStudentId = studentId;
+      const ar = csIsAr();
+      const m = document.createElement('div');
+      m.id = 'cs-gift-menu';
+      m.setAttribute('dir', ar ? 'rtl' : 'ltr');
+      m.className = 'fixed z-[80] w-[330px] max-w-[94vw] bg-white rounded-2xl shadow-2xl border border-pink-200 p-2.5';
+      m.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="text-xs font-extrabold text-slate-800 truncate">🎁 ${ar ? 'هدية لـ' : 'Gift for'} <span class="text-pink-600">${escapeHtml(st.name)}</span></div>
+          <button type="button" onclick="closeGiftMenu()" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-black shrink-0">✕</button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          ${allGifts().map(g => `
+            <div class="relative">
+              <button type="button" onclick="giveGift(${st.id}, '${escapeHtml(g.id)}')" class="w-full flex items-center gap-1.5 bg-gradient-to-br from-pink-50 to-amber-50 hover:from-pink-100 hover:to-amber-100 border border-pink-100 hover:border-pink-300 rounded-xl px-2 py-1.5 text-start cursor-pointer active:scale-95 transition">
+                <span class="text-xl leading-none">${escapeHtml(g.e)}</span>
+                <span class="min-w-0">
+                  <span class="block text-[10.5px] font-extrabold text-slate-800 leading-tight truncate">${escapeHtml(giftName(g))}</span>
+                  <span class="block text-[10px] font-extrabold text-amber-600">+${g.stars} ⭐</span>
+                </span>
+              </button>
+              ${g.custom ? `<button type="button" onclick="deleteCustomGift('${escapeHtml(g.id)}')" title="${ar ? 'حذف' : 'Delete'}" class="absolute -top-1.5 ${ar ? '-left-1.5' : '-right-1.5'} w-4 h-4 rounded-full bg-white border border-slate-300 text-[9px] text-slate-500 hover:text-rose-600 hover:border-rose-300 leading-none">✕</button>` : ''}
+            </div>`).join('')}
+        </div>
+        <details class="mt-2 group">
+          <summary class="list-none cursor-pointer text-[11px] font-extrabold text-teal-700 hover:text-teal-800 select-none">➕ ${ar ? 'أضف هدية جديدة' : 'Add a new gift'}</summary>
+          <div class="mt-1.5 flex items-center gap-1">
+            <input id="cs-gift-emoji" maxlength="4" value="🎉" class="w-10 text-center bg-slate-50 border border-slate-200 rounded-lg py-1 text-sm" aria-label="emoji" />
+            <input id="cs-gift-name" maxlength="28" placeholder="${ar ? 'اسم الهدية' : 'Gift name'}" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-bold" />
+            <select id="cs-gift-stars" class="bg-slate-50 border border-slate-200 rounded-lg py-1 text-[11px] font-bold">${[1,2,3,4,5].map(n => `<option value="${n}" ${n === 2 ? 'selected' : ''}>+${n}⭐</option>`).join('')}</select>
+            <button type="button" onclick="addCustomGift()" class="bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-extrabold rounded-lg px-2 py-1">${ar ? 'حفظ' : 'Save'}</button>
+          </div>
+        </details>`;
+      document.body.appendChild(m);
+      const r = anchor ? anchor.getBoundingClientRect() : { left: innerWidth / 2, right: innerWidth / 2, top: innerHeight / 2, bottom: innerHeight / 2 };
+      const mw = m.offsetWidth, mh = m.offsetHeight;
+      let left = Math.min(innerWidth - mw - 8, Math.max(8, r.left + r.width / 2 - mw / 2));
+      let top = r.bottom + 6;
+      if (top + mh > innerHeight - 8) top = Math.max(8, r.top - mh - 6);
+      m.style.left = left + 'px'; m.style.top = top + 'px';
+      if (m.animate) m.animate([{ opacity: 0, transform: 'translate3d(0,6px,0) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.22,1,.36,1)' });
+      setTimeout(() => document.addEventListener('pointerdown', giftOutsideClose, true), 0);
+    }
+
+    function giveGift(studentId, giftId) {
+      if (!requireTeacherPermission()) return;
+      const st = getActiveClass().students.find(s => s.id === studentId);
+      const g = allGifts().find(x => x.id === giftId);
+      if (!st || !g) return;
+      closeGiftMenu();
+      st.gifts = Array.isArray(st.gifts) ? st.gifts : [];
+      st.gifts.push({ e: g.e, n: giftName(g), at: Date.now() });
+      if (st.gifts.length > 30) st.gifts = st.gifts.slice(-30);
+      window.__csGiftInProgress = true; // the gift card is the celebration: no second banner on top of it
+      try { changeStudentStars(studentId, g.stars); } finally { window.__csGiftInProgress = false; }
+      showGiftCelebration(st, g);
+    }
+
+    function showGiftCelebration(st, g) {
+      const ar = csIsAr();
+      const el = document.createElement('div');
+      el.className = 'fixed inset-0 z-[10002] flex items-center justify-center pointer-events-none';
+      el.innerHTML = `
+        <div class="cs-gift-pop bg-white/95 rounded-3xl shadow-2xl border-2 border-pink-200 px-8 py-5 text-center" dir="${ar ? 'rtl' : 'ltr'}">
+          <div class="text-6xl leading-none mb-2">${escapeHtml(g.e)}</div>
+          <div class="text-lg font-extrabold text-slate-800">${escapeHtml(st.name)}</div>
+          <div class="text-sm font-extrabold text-pink-600">${escapeHtml(giftName(g))} · +${g.stars} ⭐</div>
+        </div>`;
+      document.body.appendChild(el);
+      const card = el.firstElementChild;
+      const anim = card.animate ? card.animate([
+        { opacity: 0, transform: 'scale(.5) rotate(-8deg)' },
+        { opacity: 1, transform: 'scale(1.06) rotate(2deg)', offset: .25 },
+        { opacity: 1, transform: 'scale(1) rotate(0)', offset: .4 },
+        { opacity: 1, transform: 'scale(1)', offset: .8 },
+        { opacity: 0, transform: 'translate3d(0,-30px,0) scale(.9)' }
+      ], { duration: 1900, easing: 'ease-out' }) : null;
+      setTimeout(() => el.remove(), anim ? 1950 : 1600);
+      if (typeof launchConfetti === 'function') { try { launchConfetti(); } catch (e) {} }
+    }
+
+    function addCustomGift() {
+      const name = (document.getElementById('cs-gift-name')?.value || '').trim();
+      const e = (document.getElementById('cs-gift-emoji')?.value || '🎁').trim() || '🎁';
+      const stars = Math.max(1, Math.min(5, parseInt(document.getElementById('cs-gift-stars')?.value || '2', 10) || 2));
+      if (!name) { showToast(csIsAr() ? 'اكتب اسم الهدية أولاً' : 'Type the gift name first'); return; }
+      appState.customGifts = Array.isArray(appState.customGifts) ? appState.customGifts : [];
+      if (appState.customGifts.length >= 24) { showToast(csIsAr() ? 'وصلت للحد الأعلى للهدايا' : 'Gift list is full'); return; }
+      appState.customGifts.push({ id: 'c' + Date.now(), e: e.slice(0, 4), name: name.slice(0, 28), stars });
+      saveAppState(true);
+      const sid = giftMenuStudentId;
+      const anchor = document.querySelector(`[onclick="openGiftMenu(${sid}, this)"]`);
+      closeGiftMenu();
+      openGiftMenu(sid, anchor);
+      showToast(csIsAr() ? 'تمت إضافة الهدية ✓' : 'Gift added ✓');
+    }
+
+    function deleteCustomGift(id) {
+      appState.customGifts = (appState.customGifts || []).filter(g => g.id !== id);
+      saveAppState(true);
+      const sid = giftMenuStudentId;
+      const anchor = document.querySelector(`[onclick="openGiftMenu(${sid}, this)"]`);
+      closeGiftMenu();
+      if (sid != null) openGiftMenu(sid, anchor);
     }
 
     function openStudentsModal() {
@@ -4386,7 +4619,7 @@ function bookPromptBlock(u) {
     }
 
     function renderMiniWheel() {
-      const students = getActiveClass().students;
+      const students = presentStudents();
       drawWheelOnCanvas(document.getElementById('mini-wheel-canvas'), students, wheelRotation);
       drawWheelOnCanvas(document.getElementById('fullscreen-wheel-canvas'), students, wheelRotation);
       drawWheelOnCanvas(document.getElementById('quiz-mini-wheel-canvas'), students, wheelRotation);
@@ -4394,9 +4627,11 @@ function bookPromptBlock(u) {
     }
 
     function runWheelSpinAnimation(onDone) {
-      const students = getActiveClass().students;
+      const students = presentStudents();
       if (isWheelSpinning || !students.length) {
-        if (!students.length) showToast('Add students to this class first!');
+        if (!students.length) showToast(getActiveClass().students.length
+          ? (csIsAr() ? 'سجّل حضور طالب واحد على الأقل أولاً ✓' : 'Mark at least one student present first ✓')
+          : 'Add students to this class first!');
         return;
       }
       isWheelSpinning = true;
@@ -4478,7 +4713,7 @@ function bookPromptBlock(u) {
       if (!container) return;
       const cls = getActiveClass();
       const q = (byId(searchId)?.value || '').trim().toLowerCase();
-      const filtered = sortByStars(cls.students.filter(s => !q || s.name.toLowerCase().includes(q)));
+      const filtered = orderStudents(cls.students.filter(s => !q || s.name.toLowerCase().includes(q)), containerId);
 
       if (!filtered.length) {
         container.innerHTML = `<div class="text-center py-6 text-[11px] font-bold text-slate-400">No students found.</div>`;
@@ -4486,8 +4721,9 @@ function bookPromptBlock(u) {
       }
       container.innerHTML = filtered.map(st => {
         const isPicked = lastWheelWinner && lastWheelWinner.id === st.id;
+        const here = isPresent(st, cls);
         return `
-          <div class="${isPicked ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-200' : 'bg-slate-50 border-slate-200/80'} border rounded-xl px-2 py-1.5 flex items-center justify-between gap-1.5 transition">
+          <div class="${isPicked ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-200' : 'bg-slate-50 border-slate-200/80'} ${here ? '' : 'opacity-50'} border rounded-xl px-2 py-1.5 flex items-center justify-between gap-1.5 transition">
             <div class="flex items-center gap-1.5 min-w-0">
               ${renderAvatarMarkup(st, 'w-7 h-7 text-[10px]')}
               <div class="min-w-0">
@@ -5860,7 +6096,7 @@ Return ONLY a JSON array, no other text:
       }
 
       const numTeams = Math.max(2, Math.min(4, parseInt(document.getElementById('groups-count-select')?.value || '3', 10) || 3));
-      const shuffled = shuffleArray(cls.students);
+      const shuffled = shuffleArray(presentStudents(cls).length ? presentStudents(cls) : cls.students);
       activeTeamsData = Array.from({ length: numTeams }, () => []);
       shuffled.forEach((st, idx) => activeTeamsData[idx % numTeams].push(st));
       activeTeamScores = Array(numTeams).fill(0);
@@ -6761,7 +6997,7 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
         ring.classList.remove('cs-hero-hit'); void ring.offsetWidth; ring.classList.add('cs-hero-hit');
       };
     }
-    if (st && Math.floor((st.stars || 0) / 5) > Math.floor((before || 0) / 5)) setTimeout(function () { milestone(st.name || '', Math.floor(st.stars / 5) * 5); }, 450);
+    if (st && !window.__csGiftInProgress && Math.floor((st.stars || 0) / 5) > Math.floor((before || 0) / 5)) setTimeout(function () { milestone(st.name || '', Math.floor(st.stars / 5) * 5); }, 450);
   }
 
   function ready(fn) { document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : fn(); }
