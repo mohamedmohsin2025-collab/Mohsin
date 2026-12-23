@@ -7567,7 +7567,7 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
         var letters = pieces.map(function (ch) { return /^\s+$/.test(ch) ? '<span>&nbsp;</span>' : '<span>' + esc(ch) + '</span>'; }).join('');
         return '<div class="winner"><div class="avatar-wrap" style="--av:' + av + 'px"><span class="crown">👑</span>' + avatar(st) + '</div><div class="name" dir="' + (arabic ? 'rtl' : 'ltr') + '">' + letters + '</div></div>';
       }).join('') + '</div>' +
-      '<div class="stars">⭐ ' + w.stars + ' ' + (ar ? (w.lesson ? 'نجمة في هذه الحصة' : 'نجمة') : (w.lesson ? 'stars this lesson' : 'stars')) + '</div>' +
+      '<div class="stars">⭐ ' + (ar ? arStars(w.stars) + (w.lesson ? ' في هذه الحصة' : '') : w.stars + (w.lesson ? ' stars this lesson' : ' stars')) + '</div>' +
       '<div class="msg">' + (ar ? 'أداء رائع! صفقوا له 👏👏' : 'Amazing work — give a big round of applause! 👏👏') + '</div>';
     o.classList.add('revealed');
     fanfareBig();
@@ -7603,6 +7603,9 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
     o._timers.push(setTimeout(function () { try { var S = snd(); S && S.applauseCrowd && S.applauseCrowd(4, 0.5); } catch (e) {} }, 7000));
     flyingCards(o, w);
   }
+
+  // Arabic counting: نجمة واحدة، نجمتان، 3–10 نجوم، 11+ نجمة
+  function arStars(n) { return n === 1 ? 'نجمة واحدة' : n === 2 ? 'نجمتان' : (n % 100 >= 3 && n % 100 <= 10) ? n + ' نجوم' : n + ' نجمة'; }
 
   function flyingCards(o, w) {
     var box = o.querySelector('.cards'), ar = isAr();
