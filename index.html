@@ -779,7 +779,7 @@ body{font-family:'Plus Jakarta Sans','Cairo',system-ui,-apple-system,sans-serif}
             </div>
 
             <div class="bg-white rounded-3xl border-2 border-fuchsia-200/90 shadow-md p-4 flex flex-col items-center text-center gap-2.5">
-              <div id="fc-image-container" class="w-48 h-40 md:w-56 md:h-44 rounded-3xl bg-gradient-to-br from-sky-50 via-white to-amber-50 border-2 border-slate-100 flex items-center justify-center overflow-hidden shadow-inner relative"></div>
+              <div id="fc-image-container" class="w-56 h-48 md:w-64 md:h-56 rounded-3xl bg-gradient-to-br from-sky-50 via-white to-amber-50 border-2 border-slate-100 flex items-center justify-center overflow-hidden shadow-inner relative"></div>
               <div id="fc-question-text" class="font-en font-bold text-lg md:text-xl text-slate-800">Which animal is this?</div>
               <div id="fc-hint-text" class="text-xs font-bold text-slate-500 bg-slate-50 border border-slate-200 px-3 py-1 rounded-full">Hint: King of the jungle</div>
               <div id="fc-feedback-banner" class="hidden text-xs md:text-sm font-extrabold px-4 py-1.5 rounded-full"></div>
@@ -1626,7 +1626,7 @@ window.addEventListener('resize',fit);window.addEventListener('load',fit);if(win
     [/^Playing: (.+) ▶$/, function (m) { return 'تشغيل: ' + m[1] + ' ▶'; }],
     [/^Timer set to (.+) ⏱️$/, function (m) { return 'تم ضبط المؤقت على ' + m[1].replace('m', 'د ').replace('s', 'ث') + ' ⏱️'; }],
     [/^AI wrote (\d+) new "(.+)" questions ✨$/, function (m) { return 'كتب الذكاء الاصطناعي ' + m[1] + ' سؤالاً جديداً عن «' + m[2] + '» ✨'; }],
-    [/^AI wrote 15 questions about “(.+)” \+ 5 star rewards 🃏$/, function (m) { return 'كتب الذكاء الاصطناعي 15 سؤالاً عن «' + m[1] + '» + 5 مكافآت نجوم 🃏'; }],
+    [/^AI wrote (\d+) questions about “(.+)” \+ 5 star rewards 🃏$/, function (m) { m = [m[0], m[2], m[1]]; return 'كتب الذكاء الاصطناعي ' + m[2] + ' سؤالاً عن «' + m[1] + '» + 5 مكافآت نجوم 🃏'; }],
     [/^Loaded (\d+) offline "(.+)" questions$/, function (m) { return 'تم تحميل ' + m[1] + ' سؤالاً جاهزاً عن «' + m[2] + '»'; }],
     [/^Restored (\d+) user\(s\) & (\d+) workspace\(s\) ✓$/, function (m) { return 'تمت استعادة ' + m[1] + ' مستخدم و' + m[2] + ' مساحة عمل ✓'; }],
     [/^(\d+) account\(s\) · (\d+) administrator\(s\)$/, function (m) { return m[1] + ' حساب · ' + m[2] + ' مشرف'; }],
@@ -2415,6 +2415,15 @@ function findPic(idx, ...terms) {
   }
   return '';
 }
+/* exact picture for a noun (no guessing from parts of words) */
+function findPicExact(idx, term) {
+  const k = String(term || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!k) return '';
+  if (BOOK.imgs[k]) return BOOK.imgs[k];
+  const cands = [k, k.replace(/ies$/, 'y'), k.replace(/es$/, ''), k.replace(/([^s])s$/, '$1'), k.replace(/^(a|an|the) /, '')];
+  for (const c of cands) if (idx[c]) return 'pics/' + idx[c] + '.webp';
+  return '';
+}
 /* the picture shown when a question has nothing to picture */
 const PIC_DEFAULT = 'pics/1f4a1.webp';
 const BOOK_TOPIC = u => 'Team Together 1 – ' + BOOK_TITLE(u);
@@ -2451,8 +2460,8 @@ function bookPromptBlock(u) {
   return 'SOURCE BOOK: "Team Together 1" Student\'s Book (Pearson, Pre A1 Starters, young learners aged 6-7, Grade 1 primary), ' + BOOK_TITLE(u) + '.\n'
     + 'BOOK VOCABULARY (use ONLY these words as answers and as distractors):\n' + vocab + '\n'
     + 'BOOK LANGUAGE (use these exact sentence patterns, word for word):\n' + u.lang + '\n'
-    + 'Questions must be in simple English exactly like the book (e.g. "What\'s this?", "Where\'s the pencil?", "Do you like cheese?", "Can you swim?", "I\'ve got ... ", "What are these?"). '
-    + 'Never introduce words or grammar that are not in this unit. The answer text ("word") must be a book word or a book sentence.';
+    + 'Questions must be in simple English exactly like the book (e.g. "What\'s this?", "What are these?", "What colour is it?", "What can you see?"). '
+    + 'Never introduce words or grammar that are not in this unit. The answer text ("word") and "picture" must be one book word from the vocabulary list above.';
 }
 </script>
 
@@ -5904,19 +5913,19 @@ TOPIC / SUBJECT (stay 100% inside it): "${topic}"
 AUDIENCE: ${bookU ? 'young learners aged 6-7 (Grade 1 primary, Pre A1). Very simple words, very short questions' : lv[2]}. Match vocabulary and difficulty to them.
 LANGUAGE: ${bookU ? 'Write the questions, options and hints in simple English (the book language).' : langRule}
 ${bookU ? '\n' + bookPromptBlock(bookU) + '\n' : ''}
-Create exactly ${count} DIFFERENT multiple-choice questions.
+Create exactly ${count} DIFFERENT picture questions for a "look at the picture and choose the word" game.
 Rules:
-- Every question is short and clear (at most 18 words; shorter for young children).
-- Exactly ONE correct answer and 3 plausible but clearly wrong distractors. Every option is short (a word, a number or a brief phrase, max 5 words). For maths, the options are numbers or short expressions.
-- Every question tests a different fact, skill or idea from the topic. No duplicates or near-duplicates.
-- "word" is the correct answer text and MUST appear in "options" exactly as written.
-- "picture" is ONE simple English noun (1-2 words) naming a concrete thing that can be shown as a picture for this question, e.g. "apple", "cat", "triangle", "sun", "book". Never an emoji.
-- "hint" is a short helpful clue (max 10 words) that does NOT contain the answer.
-- Be factually accurate. If you are not sure about a fact, ask about something you are sure of. Follow the mainstream school curriculum.
-- Safe, respectful, school-appropriate content only.
+- Each question is about ONE concrete thing that can be shown as a clear picture: an animal, food, fruit, object, toy, tool, vehicle, place, building, plant, weather, clothing, instrument, sport, job, body part or simple action. Pick things that belong to the topic. If the topic is abstract, pick concrete everyday things clearly connected to it (e.g. Water cycle -> cloud, rain, sun, sea, river).
+- "picture" is the simple English name of that thing (1-2 words, singular, e.g. "apple", "fire engine", "camel", "rain"). The picture shows THE ANSWER.
+- "word" is the correct answer: the name of the thing in the question language, ONE or TWO words only.
+- "options" has the correct word plus 3 wrong words of the same kind (e.g. other animals), each ONE or TWO words. No sentences, no long phrases.
+- "question" is very short (max 5 words), like "What is this?" / "ما هذا؟" in the question language.
+- "hint" is a tiny clue (max 6 words) that does NOT contain the answer.
+- Every question uses a different thing. Very easy, friendly words for children.
+- Safe, school-appropriate content only.
 ${avoid.length ? `- Do NOT use these answers again: ${avoid.join(', ')}.\n` : ''}
 Return ONLY a JSON array, no other text:
-[{"word":"","picture":"","hint":"","question":"","options":["","","",""]}]`;
+[{"picture":"","word":"","question":"","hint":"","options":["","","",""]}]`;
     }
 
     function sanitizeQuestions(raw, topic, picIdx = {}) {
@@ -5935,15 +5944,20 @@ Return ONLY a JSON array, no other text:
           .filter(o => { const k = o.toLowerCase(); if (!o || dedupe.has(k)) return false; dedupe.add(k); return true; })
           .slice(0, 3);
         if (distractors.length < 2) continue;
+        const short = t => t.split(/\s+/).length <= 3 && t.length <= 24;
+        if (!short(word) || distractors.some(d => !short(d))) continue;
         const options = [word, ...distractors];
         seen.add(word.toLowerCase());
-        const bu = bookUnitForTopic(topic), showsAnswer = /(what|who|which)[^?]*\b(this|these|that|colou?r|number|picture|shown)\b|\bwhat'?s? (is )?this\b|look at/i.test(question);
+        const bu = bookUnitForTopic(topic);
         const ik = bu ? BOOK_IMG_KEY(word, bu) : word.toLowerCase();
         const picture = String(item.picture ?? '').trim();
+        const bookImg = bu && BOOK.imgs[ik] ? ik : '';
+        const pic = bookImg ? BOOK.imgs[ik] : (findPicExact(picIdx, picture) || (/[a-z]/i.test(word) ? findPicExact(picIdx, word) : ''));
+        if (!pic) { seen.delete(word.toLowerCase()); continue; } // no real picture -> skip this question
         out.push({
           word, question, options, topic,
-          img: (bu && BOOK.imgs[ik] && showsAnswer) ? ik : '',
-          pic: findPic(picIdx, showsAnswer ? word : picture, picture, showsAnswer ? '' : word, question) || PIC_DEFAULT,
+          img: bookImg,
+          pic,
           hint: String(item.hint ?? '').trim() || topic,
           shuffledOptions: shuffleArray(options)
         });
@@ -5954,9 +5968,9 @@ Return ONLY a JSON array, no other text:
     async function aiGenerateQuestions(topic, count, avoid = []) {
       const seenWords = new Set(avoid.map(a => String(a).toLowerCase()));
       const items = [];
-      for (let attempt = 0; attempt < 3 && items.length < count; attempt++) {
+      for (let attempt = 0; attempt < 4 && items.length < count; attempt++) {
         const need = count - items.length;
-        const [raw, picIdx] = await Promise.all([AI.generateJSON(buildQuizPrompt(topic, attempt === 0 ? need : need + 2, [...seenWords]), { temperature: 0.95 }), loadPicsIndex()]);
+        const [raw, picIdx] = await Promise.all([AI.generateJSON(buildQuizPrompt(topic, Math.min(30, need + Math.ceil(need / 2) + 2), [...seenWords]), { temperature: 0.95 }), loadPicsIndex()]);
         for (const q of sanitizeQuestions(raw, topic, picIdx)) {
           if (items.length >= count) break;
           if (seenWords.has(q.word.toLowerCase())) continue;
@@ -5964,7 +5978,7 @@ Return ONLY a JSON array, no other text:
           items.push(q);
         }
       }
-      if (items.length < Math.min(count, 6)) throw new Error('The AI returned too few usable questions. Try rephrasing the topic.');
+      if (items.length < Math.min(count, 4)) throw new Error('The AI returned too few usable questions. Try rephrasing the topic.');
       return items;
     }
 
@@ -6095,8 +6109,8 @@ Return ONLY a JSON array, no other text:
       byId('fc-topic-badge').textContent = card.topic || fcActiveTopic;
       byId('fc-progress-bar').style.width = `${Math.round(((fcIndex + 1) / fcDeck.length) * 100)}%`;
       byId('fc-image-container').innerHTML = (card.img && BOOK.imgs[card.img])
-        ? `<img src="${BOOK.imgs[card.img]}" alt="" draggable="false" class="h-32 w-32 md:h-36 md:w-36 object-contain select-none drop-shadow-md" />`
-        : `<img src="${escapeHtml(card.pic || PIC_DEFAULT)}" alt="" draggable="false" class="h-32 w-32 md:h-36 md:w-36 object-contain select-none drop-shadow-md" />`;
+        ? `<img src="${BOOK.imgs[card.img]}" alt="" draggable="false" class="h-40 w-40 md:h-48 md:w-48 object-contain select-none drop-shadow-md" />`
+        : `<img src="${escapeHtml(card.pic || PIC_DEFAULT)}" alt="" draggable="false" class="h-40 w-40 md:h-48 md:w-48 object-contain select-none drop-shadow-md" />`;
       byId('fc-question-text').textContent = card.question;
       byId('fc-hint-text').textContent = `Hint: ${card.hint}`;
       byId('fc-feedback-banner').classList.add('hidden');
@@ -6229,7 +6243,7 @@ Return ONLY a JSON array, no other text:
         let questions;
         try {
           questions = await aiGenerateQuestions(topic, 15);
-          showToast(`AI wrote 15 questions about “${topic}” + 5 star rewards 🃏`);
+          showToast(`AI wrote ${questions.length} questions about “${topic}” + 5 star rewards 🃏`);
         } catch (e) {
           showToast(`${aiErrorText(e)} Please try again.`);
           return;
@@ -6403,7 +6417,7 @@ Return ONLY a JSON array, no other text:
               <button onclick="speakWord(flipDeck.find(x => x.id === flipActiveId)?.question || '')" class="bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl cursor-pointer">🔊</button>${closeBtn}
             </div>
           </div>
-          ${(c.img && BOOK.imgs[c.img]) ? `<img src="${BOOK.imgs[c.img]}" alt="" draggable="false" class="mx-auto h-32 w-32 md:h-40 md:w-40 object-contain select-none drop-shadow-md" />` : `<img src="${escapeHtml(c.pic || PIC_DEFAULT)}" alt="" draggable="false" class="mx-auto h-32 w-32 md:h-40 md:w-40 object-contain select-none drop-shadow-md" />`}
+          ${(c.img && BOOK.imgs[c.img]) ? `<img src="${BOOK.imgs[c.img]}" alt="" draggable="false" class="mx-auto h-40 w-40 md:h-48 md:w-48 object-contain select-none drop-shadow-md" />` : `<img src="${escapeHtml(c.pic || PIC_DEFAULT)}" alt="" draggable="false" class="mx-auto h-40 w-40 md:h-48 md:w-48 object-contain select-none drop-shadow-md" />`}
           <div class="font-en font-bold text-2xl md:text-3xl text-slate-900 leading-snug">${escapeHtml(c.question)}</div>
           <details class="text-sm"><summary class="cursor-pointer text-xs font-extrabold text-slate-500 hover:text-slate-800 select-none">💡 Show hint</summary><div class="mt-1.5 font-bold text-slate-600">${escapeHtml(c.hint)}</div></details>
           <div class="grid grid-cols-2 gap-2.5">${optsHtml}</div>
