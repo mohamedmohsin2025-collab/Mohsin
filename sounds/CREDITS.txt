@@ -1,3 +1,16 @@
-Sound effects: SFX Kit by Wyzowl (https://github.com/wyzowl/sfx-kit),
-via the @fastmotion/sfx package. License: CC0 1.0 (public domain, free for any use).
-Trimmed, converted to mono MP3 and level-matched for ClassSpark AI.
+Sound credits — ClassSpark AI
+
+Crowd cheering (crowd-cheer), drum roll (drum-roll) and the firework bang and
+spark crackle source recordings (fw-*):
+  Google Sound Library (actions.google.com/sounds), licensed under
+  Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
+  Recordings used: crowds/battle_crowd_celebration, crowds/female_crowd_celebration,
+  cartoon/drum_roll, weapons/big_explosion_distant, ambiences/fire.
+  Changes: trimmed, mixed, filtered and re-arranged into new sounds.
+
+Orchestral victory sting (victory):
+  Meta Open Sound, Oculus Audio Pack (github.com/facebookincubator/meta-open-sound), CC0 1.0.
+
+Applause (applause, applause-short) is built from real recorded hand claps, and all
+other effects: SFX Kit by Wyzowl (github.com/wyzowl/sfx-kit), via the @fastmotion/sfx
+package, CC0 1.0.

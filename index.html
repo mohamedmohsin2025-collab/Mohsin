@@ -2400,8 +2400,8 @@ function bookPromptBlock(u) {
         return this.ctx;
       },
       /* ---- real recorded sounds (CC0, files in /sounds). Synth sounds below are only a fallback. ---- */
-      SAMPLE_FILES: ['sparkle', 'applause-small', 'applause-big', 'fw-whistle', 'fw-burst', 'popper', 'confetti', 'flip', 'correct', 'wrong',
-        'point', 'flourish', 'win', 'sting', 'bright', 'alarm', 'alert', 'tick', 'riser', 'boom', 'clap'],
+      SAMPLE_FILES: ['sparkle', 'applause', 'applause-short', 'crowd-cheer', 'drum-roll', 'victory', 'fw-1', 'fw-2', 'fw-3', 'fw-4', 'fw-small',
+        'popper', 'confetti', 'flip', 'correct', 'wrong', 'point', 'flourish', 'win', 'bright', 'alarm', 'alert', 'tick', 'boom', 'clap'],
       samples: {}, rawSamples: null, voices: 0,
       prefetchSamples() {
         if (this.rawSamples || !window.fetch) return;
@@ -2424,7 +2424,7 @@ function bookPromptBlock(u) {
         const ctx = this.ensureCtx(); const buf = this.samples[name];
         if (!ctx || !buf) return false;
         if (o.optional && this.voices > 22) return true;
-        if (name.indexOf('applause') === 0) vol *= 1.6; // crowd applause sits a bit louder in the mix
+        if (name.indexOf('applause') === 0) vol *= 1.3; // applause sits a bit forward in the mix
         const t = ctx.currentTime + Math.max(0, delay);
         const src = ctx.createBufferSource(); src.buffer = buf;
         if (o.rate) src.playbackRate.value = o.rate;
@@ -2474,7 +2474,11 @@ function bookPromptBlock(u) {
       /* crowd applause: many overlapping claps, swelling then fading + a soft roar underneath */
       applauseCrowd(seconds, peak) {
         seconds = seconds || 3; peak = peak || 0.55;
-        if (this.sample('applause-big', 0, Math.min(1, peak * 1.45), { fadeAt: Math.max(0.6, Math.min(3.9, seconds - 0.7)), fade: 0.7 })) return;
+        if (this.has('applause')) {
+          if (seconds <= 3) this.sample('applause-short', 0, Math.min(1, peak * 1.5));
+          else { this.sample('applause', 0, Math.min(1, peak * 1.5), { fadeAt: Math.max(1, Math.min(5.6, seconds - 0.8)), fade: 0.9 }); this.sample('crowd-cheer', 0.15, Math.min(0.6, peak * 0.7), { fadeAt: Math.max(1, seconds - 1), fade: 1.4 }); }
+          return;
+        }
         const ctx = this.ensureCtx(); if (!ctx || !this.noiseBuf) return;
         seconds = seconds || 3; peak = peak || 0.55;
         const n = Math.round(seconds * 55);
@@ -2495,15 +2499,15 @@ function bookPromptBlock(u) {
       playReal(type) {
         const r = (a, b) => a + Math.random() * (b - a);
         if (type === 'tick') return this.sample('tick', 0, 0.6, { rate: r(0.92, 1.08), optional: true });
-        if (type === 'star') { if (!this.has('sparkle')) return false; this.sample('sparkle', 0, 0.7, { rate: r(0.97, 1.04) }); this.sample('applause-small', 0.04, 0.42, { fadeAt: 1.1, fade: 0.5 }); return true; }
-        if (type === 'fanfare' || type === 'applause') { if (!this.has('flourish')) return false; this.sample('flourish', 0, 0.75); this.sample('popper', 0.05, 0.45); this.sample('applause-big', 0.1, 0.75, { fadeAt: 3.2, fade: 0.8 }); return true; }
+        if (type === 'star') { if (!this.has('sparkle')) return false; this.sample('sparkle', 0, 0.7, { rate: r(0.97, 1.04) }); this.sample('applause-short', 0.05, 0.6, { fadeAt: 1.5, fade: 0.6 }); return true; }
+        if (type === 'fanfare' || type === 'applause') { if (!this.has('applause')) return false; this.sample('flourish', 0, 0.75); this.sample('popper', 0.05, 0.45); this.sample('applause', 0.1, 0.85, { fadeAt: 3.6, fade: 1 }); this.sample('crowd-cheer', 0.2, 0.35, { fadeAt: 3.4, fade: 1.2 }); return true; }
         if (type === 'wrong') return this.sample('wrong', 0, 0.75);
         if (type === 'noiseAlert') return this.sample('alert', 0, 0.85);
         if (type === 'cardFlip') return this.sample('flip', 0, 0.95, { rate: r(0.92, 1.1) });
-        if (type === 'teamPoint') { if (!this.has('point')) return false; this.sample('point', 0, 0.8); this.sample('applause-small', 0.05, 0.4, { fadeAt: 1, fade: 0.5 }); return true; }
-        if (type === 'teamWin') { if (!this.has('win')) return false; this.sample('win', 0, 0.85); this.sample('popper', 0.1, 0.55); this.sample('applause-big', 0.2, 0.85); return true; }
+        if (type === 'teamPoint') { if (!this.has('point')) return false; this.sample('point', 0, 0.8); this.sample('applause-short', 0.05, 0.55, { fadeAt: 1.3, fade: 0.6 }); return true; }
+        if (type === 'teamWin') { if (!this.has('applause')) return false; this.sample('victory', 0, 0.85); this.sample('popper', 0.1, 0.55); this.sample('applause', 0.25, 0.95); this.sample('crowd-cheer', 0.3, 0.5, { fadeAt: 5, fade: 1.5 }); return true; }
         if (type === 'alarmRing') return this.sample('alarm', 0, 0.9);
-        if (type === 'quizCorrect') { if (!this.has('correct')) return false; this.sample('correct', 0, 0.85); this.sample('applause-small', 0.1, 0.5, { fadeAt: 1.5, fade: 0.6 }); return true; }
+        if (type === 'quizCorrect') { if (!this.has('correct')) return false; this.sample('correct', 0, 0.85); this.sample('applause-short', 0.1, 0.65); return true; }
         return false;
       },
       /* a few clear claps in rhythm */
@@ -7489,13 +7493,18 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
 
   // ====================================================================== sounds
   function snd() { try { return (typeof SoundEngine !== 'undefined' && SoundEngine.ensureCtx()) ? SoundEngine : null; } catch (e) { return null; } }
+  var fwNextAt = 0;
   function boom(delay, big) {
     var S = snd(); if (!S) return;
-    if (S.has && S.has('fw-burst')) {
-      // a real firework: varied pitch, side and distance so a show never sounds repeated
-      var far = !big && Math.random() < 0.5;
-      S.sample('fw-burst', delay || 0, big ? 0.95 : far ? 0.45 : 0.65, { rate: 0.82 + Math.random() * 0.3, pan: Math.random() * 1.4 - 0.7, lowpass: far ? 2200 : 0, optional: true });
-      if (big) S.sample('boom', delay || 0, 0.55, { rate: 0.9 + Math.random() * 0.15, optional: true });
+    if (S.has && S.has('fw-1')) {
+      // each firework is its own event: a bang, then the crackle of falling sparks.
+      // Bangs are spaced out (never stacked into one long roar); if too many are waiting, extras stay silent.
+      var now = S.ctx.currentTime, t = Math.max(now + (delay || 0), fwNextAt);
+      if (t - now > 1.1) return;
+      fwNextAt = t + (big ? 0.6 : 0.38) + Math.random() * 0.3;
+      var main = ['fw-1', 'fw-2', 'fw-3'][Math.floor(Math.random() * 3)];
+      var pick = big ? main : (Math.random() < 0.35 ? 'fw-4' : Math.random() < 0.5 ? 'fw-small' : main);
+      S.sample(pick, t - now, big ? 1 : 0.6 + Math.random() * 0.3, { rate: 0.9 + Math.random() * 0.2, pan: Math.random() * 1.2 - 0.6 });
       return;
     }
     if (!S.noiseBuf) return;
@@ -7509,20 +7518,21 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
   }
   function whistle(delay) {
     var S = snd(); if (!S) return;
-    if (S.has && S.has('fw-whistle')) { S.sample('fw-whistle', delay || 0, 0.32, { rate: 0.9 + Math.random() * 0.25, pan: Math.random() * 1.2 - 0.6, optional: true }); return; }
+    if (S.has && S.has('fw-1')) return; // real fireworks: only the bang and the falling sparks, no continuous whistle
     var ctx = S.ctx, t = ctx.currentTime + (delay || 0);
     var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine';
     o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(2200, t + 0.7);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.035, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.75);
     o.connect(g); g.connect(S.master || ctx.destination); o.start(t); o.stop(t + 0.8);
   }
+  var DRUM_HIT = 3.56; // seconds into drum-roll.mp3 where the closing hit lands
+  function drumRollMs() { var S = snd(); return S && S.has && S.has('drum-roll') ? DRUM_HIT * 1000 : 2000; }
   function drumroll(sec) {
     var S = snd(); if (!S) return;
-    if (S.has && S.has('riser')) {
-      // suspense: rising rush of air that lands on a deep boom at the reveal
-      var riseLen = S.samples.riser.duration;
-      S.sample('riser', Math.max(0, sec - riseLen), 0.85);
-      S.sample('tick', 0, 0.35); S.sample('boom', sec, 0.9);
+    if (S.has && S.has('drum-roll')) {
+      // opening: a real snare drum roll whose final hit lands exactly on the reveal
+      S.sample('drum-roll', Math.max(0, sec - DRUM_HIT), 1);
+      S.sample('boom', sec, 0.6);
       return;
     }
     var n = Math.round(sec * 22);
@@ -7534,9 +7544,10 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
   }
   function fanfareBig() {
     var S = snd(); if (!S) return;
-    if (S.has && S.has('sting')) {
-      S.sample('sting', 0, 0.9); S.sample('popper', 0.05, 0.7, { pan: -0.5 }); S.sample('popper', 0.25, 0.6, { pan: 0.5 });
-      S.sample('confetti', 0.3, 0.5); S.sample('applause-big', 0.35, 0.95, { fadeAt: 4.2, fade: 0.8 });
+    if (S.has && S.has('applause')) {
+      // the reveal: orchestral victory, poppers, clear applause and a cheering crowd behind it
+      S.sample('victory', 0.05, 0.9); S.sample('popper', 0.1, 0.7, { pan: -0.5 }); S.sample('popper', 0.3, 0.6, { pan: 0.5 });
+      S.sample('applause', 0.25, 1); S.sample('crowd-cheer', 0.2, 0.55, { fadeAt: 8, fade: 3 });
       return;
     }
     var notes = [[523.25, 0], [659.25, .14], [783.99, .28], [1046.5, .42], [783.99, .66], [1046.5, .8], [1318.5, 1.0]];
@@ -7734,9 +7745,10 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
     o.querySelector('.cert').onclick = function () { var id = w.list[0].id; closeCeremony(); try { openCertificateModal(id); } catch (e) {} };
     o._esc = function (e) { if (e.key === 'Escape') closeCeremony(); }; document.addEventListener('keydown', o._esc);
     var go = moving();
-    drumroll(1.9);
+    var rollMs = drumRollMs();
+    drumroll(rollMs / 1000);
     o._timers = [];
-    o._timers.push(setTimeout(function () { reveal(o, w, f, go, cls); }, go ? 2000 : 300));
+    o._timers.push(setTimeout(function () { reveal(o, w, f, go, cls); }, go ? rollMs : 300));
     o._timers.push(setTimeout(closeCeremony, 32000));
     return true;
   }
