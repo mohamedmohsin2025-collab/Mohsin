@@ -2553,7 +2553,7 @@ function bookPromptBlock(u) {
           days: Array.isArray(raw.bellSchedule.days) ? raw.bellSchedule.days.map(Number).filter(d => d >= 0 && d <= 6) : [0, 1, 2, 3, 4],
           before: Number(raw.bellSchedule.before) || 2,
           basis: raw.bellSchedule.basis === 'total' ? 'total' : 'lesson'
-        } : { enabled: true, times: [], days: [0, 1, 2, 3, 4], before: 2, basis: 'lesson' },
+        } : { enabled: true, times: ['08:35', '09:10', '09:45', '10:25', '11:00'], days: [0, 1, 2, 3, 4], before: 2, basis: 'lesson' },
         classes
       };
     }
@@ -7484,7 +7484,7 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
     var s = (typeof appState !== 'undefined' && appState && appState.bellSchedule) || {};
     return {
       enabled: s.enabled !== false,
-      times: Array.isArray(s.times) ? s.times.filter(function (t) { return /^\d{1,2}:\d{2}$/.test(t); }) : [],
+      times: Array.isArray(s.times) ? s.times.filter(function (t) { return /^\d{1,2}:\d{2}$/.test(t); }) : ['08:35', '09:10', '09:45', '10:25', '11:00'], // school day: 8:00 start, 35-min lessons, 5-min break after lesson 3
       days: Array.isArray(s.days) ? s.days : [0, 1, 2, 3, 4],
       before: [1, 2, 3, 5].indexOf(Number(s.before)) >= 0 ? Number(s.before) : 2,
       basis: s.basis === 'total' ? 'total' : 'lesson'
