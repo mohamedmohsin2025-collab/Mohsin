@@ -1,0 +1,3 @@
+Sound effects: SFX Kit by Wyzowl (https://github.com/wyzowl/sfx-kit),
+via the @fastmotion/sfx package. License: CC0 1.0 (public domain, free for any use).
+Trimmed, converted to mono MP3 and level-matched for ClassSpark AI.

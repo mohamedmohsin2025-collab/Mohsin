@@ -2389,6 +2389,8 @@ function bookPromptBlock(u) {
             const g = this.ctx.createGain(); g.gain.value = 2.4;
             g.connect(comp); comp.connect(this.ctx.destination);
             this.master = g;
+            this.bus = comp;
+            this.decodeSamples();
             const len = this.ctx.sampleRate * 1; const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
             const d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
             this.noiseBuf = buf;
@@ -2396,6 +2398,45 @@ function bookPromptBlock(u) {
         }
         if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
         return this.ctx;
+      },
+      /* ---- real recorded sounds (CC0, files in /sounds). Synth sounds below are only a fallback. ---- */
+      SAMPLE_FILES: ['sparkle', 'applause-small', 'applause-big', 'fw-whistle', 'fw-burst', 'popper', 'confetti', 'flip', 'correct', 'wrong',
+        'point', 'flourish', 'win', 'sting', 'bright', 'alarm', 'alert', 'tick', 'riser', 'boom', 'clap'],
+      samples: {}, rawSamples: null, voices: 0,
+      prefetchSamples() {
+        if (this.rawSamples || !window.fetch) return;
+        this.rawSamples = {};
+        this.SAMPLE_FILES.forEach(n => {
+          fetch('sounds/' + n + '.mp3').then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { if (b) { this.rawSamples[n] = b; if (this.ctx) this.decodeSamples(); } }).catch(() => {});
+        });
+      },
+      decodeSamples() {
+        const ctx = this.ctx; if (!ctx || !this.rawSamples) return;
+        Object.keys(this.rawSamples).forEach(n => {
+          const b = this.rawSamples[n]; if (!b || this.samples[n]) return;
+          this.rawSamples[n] = null;
+          try { ctx.decodeAudioData(b, buf => { this.samples[n] = buf; }, () => {}); } catch (e) {}
+        });
+      },
+      has(n) { return !!this.samples[n]; },
+      /* play a recording: vol, rate (pitch/speed), pan (-1..1), lowpass (distance), fadeAt/fade (cut long clips smoothly) */
+      sample(name, delay = 0, vol = 1, o = {}) {
+        const ctx = this.ensureCtx(); const buf = this.samples[name];
+        if (!ctx || !buf) return false;
+        if (o.optional && this.voices > 22) return true;
+        const t = ctx.currentTime + Math.max(0, delay);
+        const src = ctx.createBufferSource(); src.buffer = buf;
+        if (o.rate) src.playbackRate.value = o.rate;
+        let node = src;
+        if (o.lowpass) { const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = o.lowpass; node.connect(lp); node = lp; }
+        if (o.pan && ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = Math.max(-1, Math.min(1, o.pan)); node.connect(pn); node = pn; }
+        const g = ctx.createGain(); g.gain.setValueAtTime(vol, t);
+        if (o.fadeAt) { g.gain.setValueAtTime(vol, t + o.fadeAt); g.gain.linearRampToValueAtTime(0.0001, t + o.fadeAt + (o.fade || 0.4)); }
+        node.connect(g); g.connect(this.bus || ctx.destination);
+        this.voices++; src.onended = () => { this.voices--; };
+        src.start(t, o.offset || 0);
+        if (o.fadeAt) src.stop(t + o.fadeAt + (o.fade || 0.4) + 0.05);
+        return true;
       },
       playTone(freq, delay = 0, duration = 0.14, type = 'sine', volume = 0.16) {
         const ctx = this.ensureCtx();
@@ -2431,6 +2472,8 @@ function bookPromptBlock(u) {
       },
       /* crowd applause: many overlapping claps, swelling then fading + a soft roar underneath */
       applauseCrowd(seconds, peak) {
+        seconds = seconds || 3; peak = peak || 0.55;
+        if (this.sample('applause-big', 0, Math.min(1, peak * 1.45), { fadeAt: Math.max(0.6, Math.min(3.9, seconds - 0.7)), fade: 0.7 })) return;
         const ctx = this.ensureCtx(); if (!ctx || !this.noiseBuf) return;
         seconds = seconds || 3; peak = peak || 0.55;
         const n = Math.round(seconds * 55);
@@ -2448,12 +2491,27 @@ function bookPromptBlock(u) {
         src.connect(lp); lp.connect(g); g.connect(this.master || ctx.destination);
         src.start(t); src.stop(t + seconds + 0.05);
       },
+      playReal(type) {
+        const r = (a, b) => a + Math.random() * (b - a);
+        if (type === 'tick') return this.sample('tick', 0, 0.6, { rate: r(0.92, 1.08), optional: true });
+        if (type === 'star') { if (!this.has('sparkle')) return false; this.sample('sparkle', 0, 0.7, { rate: r(0.97, 1.04) }); this.sample('applause-small', 0.04, 0.42, { fadeAt: 1.1, fade: 0.5 }); return true; }
+        if (type === 'fanfare' || type === 'applause') { if (!this.has('flourish')) return false; this.sample('flourish', 0, 0.75); this.sample('popper', 0.05, 0.45); this.sample('applause-big', 0.1, 0.75, { fadeAt: 3.2, fade: 0.8 }); return true; }
+        if (type === 'wrong') return this.sample('wrong', 0, 0.75);
+        if (type === 'noiseAlert') return this.sample('alert', 0, 0.85);
+        if (type === 'cardFlip') return this.sample('flip', 0, 0.95, { rate: r(0.92, 1.1) });
+        if (type === 'teamPoint') { if (!this.has('point')) return false; this.sample('point', 0, 0.8); this.sample('applause-small', 0.05, 0.4, { fadeAt: 1, fade: 0.5 }); return true; }
+        if (type === 'teamWin') { if (!this.has('win')) return false; this.sample('win', 0, 0.85); this.sample('popper', 0.1, 0.55); this.sample('applause-big', 0.2, 0.85); return true; }
+        if (type === 'alarmRing') return this.sample('alarm', 0, 0.9);
+        if (type === 'quizCorrect') { if (!this.has('correct')) return false; this.sample('correct', 0, 0.85); this.sample('applause-small', 0.1, 0.5, { fadeAt: 1.5, fade: 0.6 }); return true; }
+        return false;
+      },
       /* a few clear claps in rhythm */
       clapBurst(count, gap, vol) {
         for (let i = 0; i < count; i++) this.clap(i * gap + Math.random() * 0.015, vol || 0.7, 1500 + Math.random() * 1200);
       },
       play(type) {
         try {
+          if (this.playReal(type)) return;
           if (type === 'tick') {
             this.playTone(720, 0, 0.035, 'triangle', 0.07);
           } else if (type === 'star') {
@@ -2497,6 +2555,8 @@ function bookPromptBlock(u) {
         } catch (e) {}
       }
     };
+
+    SoundEngine.prefetchSamples();
 
     function launchConfetti() {
       if (typeof confetti === 'function') {
@@ -7401,7 +7461,15 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
   // ====================================================================== sounds
   function snd() { try { return (typeof SoundEngine !== 'undefined' && SoundEngine.ensureCtx()) ? SoundEngine : null; } catch (e) { return null; } }
   function boom(delay, big) {
-    var S = snd(); if (!S || !S.noiseBuf) return;
+    var S = snd(); if (!S) return;
+    if (S.has && S.has('fw-burst')) {
+      // a real firework: varied pitch, side and distance so a show never sounds repeated
+      var far = !big && Math.random() < 0.5;
+      S.sample('fw-burst', delay || 0, big ? 0.95 : far ? 0.45 : 0.65, { rate: 0.82 + Math.random() * 0.3, pan: Math.random() * 1.4 - 0.7, lowpass: far ? 2200 : 0, optional: true });
+      if (big) S.sample('boom', delay || 0, 0.55, { rate: 0.9 + Math.random() * 0.15, optional: true });
+      return;
+    }
+    if (!S.noiseBuf) return;
     var ctx = S.ctx, t = ctx.currentTime + (delay || 0);
     var src = ctx.createBufferSource(); src.buffer = S.noiseBuf;
     var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(big ? 900 : 1400, t); lp.frequency.exponentialRampToValueAtTime(120, t + 0.7);
@@ -7412,6 +7480,7 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
   }
   function whistle(delay) {
     var S = snd(); if (!S) return;
+    if (S.has && S.has('fw-whistle')) { S.sample('fw-whistle', delay || 0, 0.32, { rate: 0.9 + Math.random() * 0.25, pan: Math.random() * 1.2 - 0.6, optional: true }); return; }
     var ctx = S.ctx, t = ctx.currentTime + (delay || 0);
     var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine';
     o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(2200, t + 0.7);
@@ -7420,6 +7489,13 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
   }
   function drumroll(sec) {
     var S = snd(); if (!S) return;
+    if (S.has && S.has('riser')) {
+      // suspense: rising rush of air that lands on a deep boom at the reveal
+      var riseLen = S.samples.riser.duration;
+      S.sample('riser', Math.max(0, sec - riseLen), 0.85);
+      S.sample('tick', 0, 0.35); S.sample('boom', sec, 0.9);
+      return;
+    }
     var n = Math.round(sec * 22);
     for (var i = 0; i < n; i++) {
       var p = i / n;
@@ -7429,6 +7505,11 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
   }
   function fanfareBig() {
     var S = snd(); if (!S) return;
+    if (S.has && S.has('sting')) {
+      S.sample('sting', 0, 0.9); S.sample('popper', 0.05, 0.7, { pan: -0.5 }); S.sample('popper', 0.25, 0.6, { pan: 0.5 });
+      S.sample('confetti', 0.3, 0.5); S.sample('applause-big', 0.35, 0.95, { fadeAt: 4.2, fade: 0.8 });
+      return;
+    }
     var notes = [[523.25, 0], [659.25, .14], [783.99, .28], [1046.5, .42], [783.99, .66], [1046.5, .8], [1318.5, 1.0]];
     notes.forEach(function (n, i) { S.playTone(n[0], n[1], i === notes.length - 1 ? 0.9 : 0.22, 'triangle', 0.24); S.playTone(n[0] / 2, n[1], 0.22, 'sine', 0.12); });
     try { S.applauseCrowd && S.applauseCrowd(5, 0.6); } catch (e) {}
