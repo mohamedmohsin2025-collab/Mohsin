@@ -621,9 +621,10 @@ body{font-family:'Plus Jakarta Sans','Cairo',system-ui,-apple-system,sans-serif}
           <div id="yt-presets-bar" class="flex-1 min-w-0 flex items-center gap-1 overflow-x-auto custom-scroll pb-0.5"></div>
         </div>
         <div id="yt-frame-wrap" class="relative flex-1 min-h-[190px] lg:min-h-[130px] rounded-2xl overflow-hidden bg-slate-900 border border-slate-200">
+          <div id="yt-empty" class="absolute inset-0 z-[5] flex flex-col items-center justify-center gap-1.5 text-center px-4 text-slate-300 bg-slate-900"><div class="text-3xl">▶</div><div class="text-[11px] font-extrabold">Search YouTube or paste a video link above</div></div>
           <button id="yt-exit-btn" onclick="ytFullscreen(false)" class="hidden absolute top-3 right-3 z-20 bg-black/60 hover:bg-black/80 text-white text-sm font-extrabold px-3 py-1.5 rounded-xl cursor-pointer">✕</button>
           <div id="yt-results" class="hidden absolute inset-0 z-10 bg-slate-900/95 overflow-y-auto custom-scroll p-2"></div>
-          <iframe id="yt-main-iframe" class="w-full h-full" src="https://www.youtube-nocookie.com/embed/hq3yfQnllfQ?rel=0&playsinline=1" title="Classroom Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          <iframe id="yt-main-iframe" class="w-full h-full" src="about:blank" title="Classroom Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
         </div>
       </section>
     </div>
@@ -1522,7 +1523,7 @@ window.addEventListener('resize',fit);window.addEventListener('load',fit);if(win
     'Enter at least 1 second.': 'أدخل ثانية واحدة على الأقل.', 'Generate a topic first.': 'ولّد موضوعاً أولاً.', 'Invalid backup JSON file format.': 'صيغة ملف النسخة الاحتياطية غير صالحة.', 'Login logs exported (CSV) 📋': 'تم تصدير سجل الدخول (CSV) 📋',
     'Microphone permission denied or unavailable.': 'تم رفض إذن الميكروفون أو أنه غير متاح.', 'Open a presentation first.': 'افتح عرضاً تقديمياً أولاً.', 'Opening in the Presentation Viewer 🎞️': 'جارٍ الفتح في عارض العروض 🎞️',
     'Paste a YouTube link or search a title from the library.': 'الصق رابط يوتيوب أو ابحث عن عنوان من المكتبة.',
-    'Search YouTube or paste a link...': 'ابحث في يوتيوب أو الصق رابط...', '⛶ Full screen': '⛶ ملء الشاشة', '↗ YouTube': '↗ يوتيوب', 'Full screen': 'ملء الشاشة', 'Open on YouTube': 'افتح في يوتيوب', '🔎 Search': '🔎 بحث', 'Searching YouTube…': 'جاري البحث في يوتيوب…', 'Open in YouTube': 'افتح في يوتيوب', 'Close': 'إغلاق', 'No videos found.': 'ما لقينا فيديوهات.', 'Sign in with your teacher account to search all of YouTube. Or tap “Open in YouTube”, copy the video link, and paste it here.': 'سجّل دخول بحساب المعلم عشان تبحث في يوتيوب كله. أو اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', 'YouTube search is not ready on the server yet. Tap “Open in YouTube”, copy the video link, and paste it here.': 'بحث يوتيوب لسه مو جاهز في السيرفر. اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', 'Photo removed.': 'تمت إزالة الصورة.', 'Playing YouTube video ▶': 'تشغيل فيديو يوتيوب ▶',
+    'Search YouTube or paste a link...': 'ابحث في يوتيوب أو الصق رابط...', 'Search YouTube or paste a video link above': 'ابحث في يوتيوب أو الصق رابط فيديو في الأعلى', 'Save': 'حفظ', '★ Saved': '★ تم الحفظ', 'Remove': 'حذف', 'YouTube search is not switched on for the server key yet (or today’s free quota is used up). Tap “Open in YouTube”, copy the video link, and paste it here.': 'بحث يوتيوب غير مفعّل بعد في مفتاح السيرفر (أو انتهت الحصة المجانية لليوم). اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', '⛶ Full screen': '⛶ ملء الشاشة', '↗ YouTube': '↗ يوتيوب', 'Full screen': 'ملء الشاشة', 'Open on YouTube': 'افتح في يوتيوب', '🔎 Search': '🔎 بحث', 'Searching YouTube…': 'جاري البحث في يوتيوب…', 'Open in YouTube': 'افتح في يوتيوب', 'Close': 'إغلاق', 'No videos found.': 'ما لقينا فيديوهات.', 'Sign in with your teacher account to search all of YouTube. Or tap “Open in YouTube”, copy the video link, and paste it here.': 'سجّل دخول بحساب المعلم عشان تبحث في يوتيوب كله. أو اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', 'YouTube search is not ready on the server yet. Tap “Open in YouTube”, copy the video link, and paste it here.': 'بحث يوتيوب لسه مو جاهز في السيرفر. اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', 'Photo removed.': 'تمت إزالة الصورة.', 'Playing YouTube video ▶': 'تشغيل فيديو يوتيوب ▶',
     'Please allow pop-ups to print the report.': 'الرجاء السماح بالنوافذ المنبثقة لطباعة التقرير.', 'Please choose a .pptx file (in PowerPoint: Save As → PowerPoint Presentation).': 'الرجاء اختيار ملف ‎.pptx‎ (في باوربوينت: حفظ باسم ← عرض باوربوينت).',
     'Please enter a class name.': 'الرجاء إدخال اسم الفصل.', 'Profile & AI settings saved ✓': 'تم حفظ الملف الشخصي وإعدادات الذكاء الاصطناعي ✓', 'Spin the wheel to pick a student first!': 'أدِر العجلة لاختيار طالب أولاً!',
     'Student Performance Report exported (CSV) 📊✓': 'تم تصدير تقرير أداء الطلاب (CSV) 📊✓', 'Switch back to Teacher Mode to make edits.': 'ارجع إلى وضع المعلم لإجراء التعديلات.', 'Team scores reset to 0.': 'تم تصفير نقاط الفرق.',
@@ -2626,7 +2627,7 @@ function bookPromptBlock(u) {
         monthlyValue: 'Respect & Teamwork',
         soundThreshold: 65,
         softNoiseAlertEnabled: true,
-        currentYoutubeId: 'hq3yfQnllfQ',
+        currentYoutubeId: '',
         timerAlarmSeconds: 20,
         timerVoice: true,
         lastTimerSeconds: 120,
@@ -2700,7 +2701,8 @@ function bookPromptBlock(u) {
         monthlyValue: raw.monthlyValue || def.monthlyValue,
         soundThreshold: Number(raw.soundThreshold) || 65,
         softNoiseAlertEnabled: raw.softNoiseAlertEnabled !== false,
-        currentYoutubeId: raw.currentYoutubeId || def.currentYoutubeId,
+        currentYoutubeId: (['hq3yfQnllfQ','DR-cfDsHCGA','tVlcKp3bWH8','zXEq-QO3xTg','OwRmivbNgQk','rD6FRDd9Hew','h4eueDYPTIg','XqZsoesa55w'].includes(raw.currentYoutubeId) ? '' : raw.currentYoutubeId) || def.currentYoutubeId,
+        currentYoutubeTitle: raw.currentYoutubeTitle || '',
         timerAlarmSeconds: raw.timerAlarmSeconds === 0 ? 0 : (Number(raw.timerAlarmSeconds) || 20),
         timerVoice: raw.timerVoice !== false,
         lastTimerSeconds: Number(raw.lastTimerSeconds) || 120,
@@ -3295,7 +3297,7 @@ function bookPromptBlock(u) {
       renderQuizStudentsBoard();
       restoreWhiteboardForActiveClass();
       renderYoutubePresets();
-      loadYoutubeVideoById(appState.currentYoutubeId || 'hq3yfQnllfQ', false);
+      loadYoutubeVideoById(appState.currentYoutubeId || '', false);
       syncTimerSettingsUI();
       refreshAIStatusPills();
     }
@@ -5501,16 +5503,7 @@ function bookPromptBlock(u) {
     }
 
     // ==================== 10. Embedded YouTube Educational Player ====================
-    const CURATED_YT_VIDEOS = [
-      { id: 'hq3yfQnllfQ', title: 'Phonics Song ABC', ar: 'أغنية الحروف ABC' },
-      { id: 'DR-cfDsHCGA', title: 'Counting 1–20', ar: 'العد من 1 إلى 20' },
-      { id: 'tVlcKp3bWH8', title: 'Hello Song', ar: 'أغنية التحية' },
-      { id: 'zXEq-QO3xTg', title: 'Colors Song', ar: 'أغنية الألوان' },
-      { id: 'OwRmivbNgQk', title: 'Animal Sounds', ar: 'أصوات الحيوانات' },
-      { id: 'rD6FRDd9Hew', title: 'Weather Song', ar: 'أغنية الطقس' },
-      { id: 'h4eueDYPTIg', title: 'Head Shoulders', ar: 'الرأس والأكتاف' },
-      { id: 'XqZsoesa55w', title: 'Classroom Fun', ar: 'مرح في الفصل' }
-    ];
+    const CURATED_YT_VIDEOS = []; // the teacher saves her own videos with "☆ Save"
 
     function extractYoutubeId(input) {
       const str = (input || '').trim();
@@ -5519,9 +5512,12 @@ function bookPromptBlock(u) {
       return m ? m[1] : null;
     }
 
-    function loadYoutubeVideoById(vid, save = true) {
+    function loadYoutubeVideoById(vid, save = true, title) {
+      document.getElementById('yt-empty')?.classList.toggle('hidden', !!vid);
       if (!vid) return;
+      if (vid !== appState.currentYoutubeId || title) appState.currentYoutubeTitle = title || '';
       appState.currentYoutubeId = vid;
+      setTimeout(renderYoutubePresets, 0);
       const iframe = document.getElementById('yt-main-iframe');
       if (iframe) {
         const target = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?rel=0&playsinline=1`;
@@ -5552,7 +5548,8 @@ function bookPromptBlock(u) {
     document.addEventListener('fullscreenchange', ytSyncExit);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('yt-frame-wrap')?.classList.contains('yt-big')) ytFullscreen(false); });
     function ytOpenOnYoutube() {
-      const id = appState.currentYoutubeId || 'hq3yfQnllfQ';
+      const id = appState.currentYoutubeId;
+      if (!id) { window.open('https://www.youtube.com/', '_blank', 'noopener'); return; }
       window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(id), '_blank', 'noopener');
     }
 
@@ -5561,13 +5558,29 @@ function bookPromptBlock(u) {
       if (!bar) return;
       const cls = getActiveClass();
       const saved = Array.isArray(cls.savedVideos) ? cls.savedVideos : [];
-      const isAr = window.getAppLanguage && getAppLanguage() === 'ar';
-      const list = [...saved.map(v => ({ ...v, isSaved: true })), ...CURATED_YT_VIDEOS.slice(0, 8).map(v => ({ ...v, title: isAr && v.ar ? v.ar : v.title }))];
-      bar.innerHTML = list.map(v => `
-        <button onclick="loadYoutubeVideoById('${escapeHtml(v.id)}', true)" class="${v.isSaved ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-slate-50 border-slate-200 text-slate-700'} hover:bg-rose-50 hover:border-rose-300 border px-2 py-0.5 rounded-lg text-[10px] font-extrabold whitespace-nowrap cursor-pointer shrink-0">
-          ${v.isSaved ? '★ ' : '▶ '}${escapeHtml(v.title)}
-        </button>
-      `).join('');
+      const cur = appState.currentYoutubeId, isSaved = saved.some(v => v.id === cur);
+      const saveBtn = cur && !isSaved ? `<button onclick="ytSaveCurrent()" class="bg-amber-400 hover:bg-amber-500 text-amber-950 px-2 py-0.5 rounded-lg text-[10px] font-extrabold whitespace-nowrap cursor-pointer shrink-0">☆ <span>Save</span></button>` : '';
+      bar.innerHTML = saveBtn + saved.map(v => `
+        <span class="inline-flex items-center shrink-0 rounded-lg border ${v.id === cur ? 'bg-rose-50 border-rose-300' : 'bg-amber-50 border-amber-300'}">
+          <button onclick="loadYoutubeVideoById('${escapeHtml(v.id)}', true)" class="text-amber-900 hover:text-rose-700 ps-2 pe-1 py-0.5 text-[10px] font-extrabold whitespace-nowrap cursor-pointer notranslate" data-no-i18n>★ ${escapeHtml(v.title)}</button>
+          <button onclick="ytRemoveSaved('${escapeHtml(v.id)}')" title="Remove" class="text-amber-700/70 hover:text-rose-600 ps-1 pe-1.5 text-[10px] font-extrabold cursor-pointer">✕</button>
+        </span>`).join('');
+    }
+    function ytSaveCurrent() {
+      const cls = getActiveClass(), id = appState.currentYoutubeId; if (!id) return;
+      if (!Array.isArray(cls.savedVideos)) cls.savedVideos = [];
+      if (cls.savedVideos.some(v => v.id === id)) return;
+      const def = (appState.currentYoutubeTitle || '').slice(0, 40) || ((window.getAppLanguage && getAppLanguage() === 'ar' ? 'فيديو ' : 'Video ') + (cls.savedVideos.length + 1));
+      const name = (prompt(window.getAppLanguage && getAppLanguage() === 'ar' ? 'اسم الفيديو:' : 'Video name:', def) || '').trim();
+      if (!name) return;
+      cls.savedVideos.push({ id, title: name.slice(0, 40) });
+      saveAppState(true); renderYoutubePresets();
+      showToast('★ Saved');
+    }
+    function ytRemoveSaved(id) {
+      const cls = getActiveClass();
+      cls.savedVideos = (cls.savedVideos || []).filter(v => v.id !== id);
+      saveAppState(true); renderYoutubePresets();
     }
 
     function decodeHtmlEntities(str) {
@@ -5614,7 +5627,7 @@ function bookPromptBlock(u) {
 
     function playYoutubeResult(id, title) {
       closeYoutubeResults();
-      loadYoutubeVideoById(id, true);
+      loadYoutubeVideoById(id, true, title);
       showToast('Playing YouTube video ▶');
     }
 
@@ -5624,7 +5637,7 @@ function bookPromptBlock(u) {
       const cards = items.map(v => {
         const title = decodeHtmlEntities(v.title);
         return `
-        <button type="button" data-yt="${escapeHtml(v.id)}" class="yt-result group text-start rounded-xl overflow-hidden bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-rose-400 cursor-pointer">
+        <button type="button" data-yt="${escapeHtml(v.id)}" data-title="${escapeHtml(title)}" class="yt-result group text-start rounded-xl overflow-hidden bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-rose-400 cursor-pointer">
           <div class="aspect-video bg-slate-950 overflow-hidden">${v.thumb ? `<img src="${escapeHtml(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">` : `<div class="w-full h-full flex items-center justify-center text-2xl">▶</div>`}</div>
           <div class="p-1.5">
             <div class="text-[10px] font-extrabold text-white leading-tight line-clamp-2">${escapeHtml(title)}</div>
@@ -5641,7 +5654,7 @@ function bookPromptBlock(u) {
         </div>
         ${note ? `<div class="text-[10px] font-bold text-amber-200 bg-amber-500/15 border border-amber-400/30 rounded-lg px-2 py-1 mb-2"><span>${escapeHtml(note)}</span></div>` : ''}
         ${items.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${cards}</div>` : `<div class="text-center text-[11px] font-bold text-slate-300 py-6"><span>No videos found.</span></div>`}`;
-      box.querySelectorAll('.yt-result').forEach(b => b.addEventListener('click', () => playYoutubeResult(b.dataset.yt)));
+      box.querySelectorAll('.yt-result').forEach(b => b.addEventListener('click', () => playYoutubeResult(b.dataset.yt, b.dataset.title)));
       box.classList.remove('hidden');
       box.scrollTop = 0;
     }
@@ -5678,7 +5691,9 @@ function bookPromptBlock(u) {
           .map(v => ({ id: v.id, title: (window.getAppLanguage && getAppLanguage() === 'ar' && v.ar) ? v.ar : v.title, channel: '', thumb: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg` }));
         const note = /signed in/.test(e.message)
           ? 'Sign in with your teacher account to search all of YouTube. Or tap “Open in YouTube”, copy the video link, and paste it here.'
-          : 'YouTube search is not ready on the server yet. Tap “Open in YouTube”, copy the video link, and paste it here.';
+          : /not enabled|quota/i.test(e.message)
+            ? 'YouTube search is not switched on for the server key yet (or today’s free quota is used up). Tap “Open in YouTube”, copy the video link, and paste it here.'
+            : 'YouTube search did not answer (' + e.message + '). Tap “Open in YouTube”, copy the video link, and paste it here.';
         renderYoutubeResults(raw, local, note);
       }
     }
