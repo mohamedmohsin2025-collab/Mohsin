@@ -125,6 +125,8 @@ body{font-family:'Plus Jakarta Sans','Cairo',system-ui,-apple-system,sans-serif}
 #fc-question-text,#flip-stage .leading-snug{line-height:1.55}
 .ai-settings-row select{max-width:100%}
 
+  #yt-frame-wrap.yt-big{position:fixed;inset:0;z-index:9999;border-radius:0;border:0;min-height:0}
+  #yt-frame-wrap:fullscreen{border-radius:0;border:0}
 </style>
   <style id="cert-styles">
     /* ==========================================================================
@@ -520,7 +522,7 @@ body{font-family:'Plus Jakarta Sans','Cairo',system-ui,-apple-system,sans-serif}
     </div>
 
     <!-- RIGHT COLUMN (3 cols) -->
-    <div class="lg:col-span-3 flex flex-col gap-3 lg:min-h-0">
+    <div class="lg:col-span-3 flex flex-col gap-3 lg:min-h-0 lg:overflow-y-auto custom-scroll lg:pr-0.5">
       <section class="bento-card border border-violet-200/90 p-3 flex items-center gap-3 shrink-0">
         <div class="relative flex flex-col items-center shrink-0">
           <div class="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[10px] border-t-rose-500 z-10 -mb-1"></div>
@@ -607,16 +609,21 @@ body{font-family:'Plus Jakarta Sans','Cairo',system-ui,-apple-system,sans-serif}
         </div>
       </section>
 
-      <section class="bento-card border border-rose-200/90 p-3 flex flex-col gap-2 flex-1 min-h-[230px] lg:min-h-0">
+      <section class="bento-card border border-rose-200/90 p-3 flex flex-col gap-2 flex-1 min-h-[230px] lg:min-h-[230px]">
         <div class="flex items-center gap-1.5 shrink-0">
           <span class="text-xs font-extrabold text-rose-700">📺 Media</span>
           <input id="yt-url-input" type="text" onkeydown="if(event.key==='Enter') handleYoutubeSearchOrUrl()" placeholder="Search YouTube or paste a link..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 text-[11px] font-bold text-slate-700 focus:outline-none focus:border-rose-400" />
           <button onclick="handleYoutubeSearchOrUrl()" class="bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-xl cursor-pointer whitespace-nowrap shrink-0">🔎 Search</button>
         </div>
-        <div id="yt-presets-bar" class="flex items-center gap-1 overflow-x-auto custom-scroll pb-0.5 shrink-0"></div>
-        <div class="relative flex-1 min-h-[190px] lg:min-h-0 rounded-2xl overflow-hidden bg-slate-900 border border-slate-200">
+        <div class="flex items-center gap-1 shrink-0 min-w-0">
+          <button onclick="ytFullscreen()" title="Full screen" class="bg-slate-800 hover:bg-slate-900 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-lg cursor-pointer whitespace-nowrap shrink-0">⛶ Full screen</button>
+          <button onclick="ytOpenOnYoutube()" title="Open on YouTube" class="bg-white hover:bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-extrabold px-1.5 py-0.5 rounded-lg cursor-pointer shrink-0">↗ YouTube</button>
+          <div id="yt-presets-bar" class="flex-1 min-w-0 flex items-center gap-1 overflow-x-auto custom-scroll pb-0.5"></div>
+        </div>
+        <div id="yt-frame-wrap" class="relative flex-1 min-h-[190px] lg:min-h-[130px] rounded-2xl overflow-hidden bg-slate-900 border border-slate-200">
+          <button id="yt-exit-btn" onclick="ytFullscreen(false)" class="hidden absolute top-3 right-3 z-20 bg-black/60 hover:bg-black/80 text-white text-sm font-extrabold px-3 py-1.5 rounded-xl cursor-pointer">✕</button>
           <div id="yt-results" class="hidden absolute inset-0 z-10 bg-slate-900/95 overflow-y-auto custom-scroll p-2"></div>
-          <iframe id="yt-main-iframe" class="w-full h-full" src="https://www.youtube-nocookie.com/embed/hq3yfQnllfQ?rel=0" title="Classroom Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          <iframe id="yt-main-iframe" class="w-full h-full" src="https://www.youtube-nocookie.com/embed/hq3yfQnllfQ?rel=0&playsinline=1" title="Classroom Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
         </div>
       </section>
     </div>
@@ -1515,7 +1522,7 @@ window.addEventListener('resize',fit);window.addEventListener('load',fit);if(win
     'Enter at least 1 second.': 'أدخل ثانية واحدة على الأقل.', 'Generate a topic first.': 'ولّد موضوعاً أولاً.', 'Invalid backup JSON file format.': 'صيغة ملف النسخة الاحتياطية غير صالحة.', 'Login logs exported (CSV) 📋': 'تم تصدير سجل الدخول (CSV) 📋',
     'Microphone permission denied or unavailable.': 'تم رفض إذن الميكروفون أو أنه غير متاح.', 'Open a presentation first.': 'افتح عرضاً تقديمياً أولاً.', 'Opening in the Presentation Viewer 🎞️': 'جارٍ الفتح في عارض العروض 🎞️',
     'Paste a YouTube link or search a title from the library.': 'الصق رابط يوتيوب أو ابحث عن عنوان من المكتبة.',
-    'Search YouTube or paste a link...': 'ابحث في يوتيوب أو الصق رابط...', '🔎 Search': '🔎 بحث', 'Searching YouTube…': 'جاري البحث في يوتيوب…', 'Open in YouTube': 'افتح في يوتيوب', 'Close': 'إغلاق', 'No videos found.': 'ما لقينا فيديوهات.', 'Sign in with your teacher account to search all of YouTube. Or tap “Open in YouTube”, copy the video link, and paste it here.': 'سجّل دخول بحساب المعلم عشان تبحث في يوتيوب كله. أو اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', 'YouTube search is not ready on the server yet. Tap “Open in YouTube”, copy the video link, and paste it here.': 'بحث يوتيوب لسه مو جاهز في السيرفر. اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', 'Photo removed.': 'تمت إزالة الصورة.', 'Playing YouTube video ▶': 'تشغيل فيديو يوتيوب ▶',
+    'Search YouTube or paste a link...': 'ابحث في يوتيوب أو الصق رابط...', '⛶ Full screen': '⛶ ملء الشاشة', '↗ YouTube': '↗ يوتيوب', 'Full screen': 'ملء الشاشة', 'Open on YouTube': 'افتح في يوتيوب', '🔎 Search': '🔎 بحث', 'Searching YouTube…': 'جاري البحث في يوتيوب…', 'Open in YouTube': 'افتح في يوتيوب', 'Close': 'إغلاق', 'No videos found.': 'ما لقينا فيديوهات.', 'Sign in with your teacher account to search all of YouTube. Or tap “Open in YouTube”, copy the video link, and paste it here.': 'سجّل دخول بحساب المعلم عشان تبحث في يوتيوب كله. أو اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', 'YouTube search is not ready on the server yet. Tap “Open in YouTube”, copy the video link, and paste it here.': 'بحث يوتيوب لسه مو جاهز في السيرفر. اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', 'Photo removed.': 'تمت إزالة الصورة.', 'Playing YouTube video ▶': 'تشغيل فيديو يوتيوب ▶',
     'Please allow pop-ups to print the report.': 'الرجاء السماح بالنوافذ المنبثقة لطباعة التقرير.', 'Please choose a .pptx file (in PowerPoint: Save As → PowerPoint Presentation).': 'الرجاء اختيار ملف ‎.pptx‎ (في باوربوينت: حفظ باسم ← عرض باوربوينت).',
     'Please enter a class name.': 'الرجاء إدخال اسم الفصل.', 'Profile & AI settings saved ✓': 'تم حفظ الملف الشخصي وإعدادات الذكاء الاصطناعي ✓', 'Spin the wheel to pick a student first!': 'أدِر العجلة لاختيار طالب أولاً!',
     'Student Performance Report exported (CSV) 📊✓': 'تم تصدير تقرير أداء الطلاب (CSV) 📊✓', 'Switch back to Teacher Mode to make edits.': 'ارجع إلى وضع المعلم لإجراء التعديلات.', 'Team scores reset to 0.': 'تم تصفير نقاط الفرق.',
@@ -5517,10 +5524,36 @@ function bookPromptBlock(u) {
       appState.currentYoutubeId = vid;
       const iframe = document.getElementById('yt-main-iframe');
       if (iframe) {
-        const target = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?rel=0`;
+        const target = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?rel=0&playsinline=1`;
         if (iframe.src !== target) iframe.src = target;
       }
       if (save) saveAppState(true);
+    }
+
+    /* big player: real full screen where the browser allows it, otherwise a full-window view */
+    function ytFullscreen(on) {
+      const wrap = document.getElementById('yt-frame-wrap'); if (!wrap) return;
+      const isOn = document.fullscreenElement === wrap || wrap.classList.contains('yt-big');
+      if (on === undefined) on = !isOn;
+      document.getElementById('yt-results')?.classList.add('hidden');
+      if (on) {
+        if (wrap.requestFullscreen) wrap.requestFullscreen().catch(() => wrap.classList.add('yt-big'));
+        else wrap.classList.add('yt-big');
+      } else {
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        wrap.classList.remove('yt-big');
+      }
+      setTimeout(ytSyncExit, 150);
+    }
+    function ytSyncExit() {
+      const wrap = document.getElementById('yt-frame-wrap');
+      document.getElementById('yt-exit-btn')?.classList.toggle('hidden', !(wrap && (document.fullscreenElement === wrap || wrap.classList.contains('yt-big'))));
+    }
+    document.addEventListener('fullscreenchange', ytSyncExit);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('yt-frame-wrap')?.classList.contains('yt-big')) ytFullscreen(false); });
+    function ytOpenOnYoutube() {
+      const id = appState.currentYoutubeId || 'hq3yfQnllfQ';
+      window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(id), '_blank', 'noopener');
     }
 
     function renderYoutubePresets() {
