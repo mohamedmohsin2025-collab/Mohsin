@@ -26,7 +26,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Aref+Ruqaa:wght@700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,700;0,800;1,600;1,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Aref+Ruqaa:wght@700&family=Great+Vibes&family=Alex+Brush&family=Playfair+Display:ital,wght@0,700;0,800;1,600;1,700&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -246,7 +246,8 @@ body{font-family:'Plus Jakarta Sans','Cairo',system-ui,-apple-system,sans-serif}
     .cert-sub { margin-top: 2px; font-size: 17px; font-weight: 600; color: var(--c-muted); }
     .is-ar .cert-sub { font-size: 20px; }
     .cert-name { position: relative; margin-top: 2px; padding: 0 36px 10px; line-height: 1.25; color: var(--c-ink); max-width: 100%; overflow-wrap: anywhere; }
-    .cert-name.en { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 700; letter-spacing: .01em; }
+    .cert-name.en { font-family: 'Alex Brush', 'Great Vibes', cursive; font-style: normal; font-weight: 400; letter-spacing: .01em; font-size-adjust: none; transform-origin: center; }
+    .cert-name.en { line-height: 1.15; padding-top: 4px; }
     .cert-name.ar { font-family: 'Aref Ruqaa', 'Cairo', serif; font-weight: 700; }
     .cert-name::after {
       content: ''; position: absolute; left: 50%; bottom: 0; width: 68%; height: 3px; transform: translateX(-50%); border-radius: 3px;
@@ -1169,7 +1170,7 @@ body{font-family:'Plus Jakarta Sans','Cairo',system-ui,-apple-system,sans-serif}
 
         <div class="relative z-10 flex items-center justify-between text-xs font-semibold text-indigo-200/90">
           <span>© ClassSpark AI</span>
-          <span dir="rtl" lang="ar">سبورة ذكية للمعلّم</span>
+          <span>Smart whiteboard for teachers</span>
         </div>
       </aside>
 
@@ -1348,7 +1349,6 @@ body{font-family:'Plus Jakarta Sans','Cairo',system-ui,-apple-system,sans-serif}
     <div class="text-center text-white max-w-2xl">
       <div class="alarm-shake text-[96px] sm:text-[130px] leading-none select-none">⏰</div>
       <h2 class="font-en font-black text-5xl sm:text-7xl mt-2 drop-shadow">Time's Up!</h2>
-      <p class="font-extrabold text-3xl mt-2" dir="rtl" lang="ar">انتهى الوقت</p>
       <p id="timer-alarm-sub" class="mt-3 text-sm font-bold text-white/80"></p>
       <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
         <button onclick="stopTimerAlarm()" class="bg-white text-rose-700 hover:bg-rose-50 font-extrabold text-lg px-8 py-3.5 rounded-2xl shadow-xl cursor-pointer active:scale-95">✋ Stop Alarm</button>
@@ -1537,7 +1537,7 @@ window.addEventListener('resize',fit);window.addEventListener('load',fit);if(win
     'Enter at least 1 second.': 'أدخل ثانية واحدة على الأقل.', 'Generate a topic first.': 'ولّد موضوعاً أولاً.', 'Invalid backup JSON file format.': 'صيغة ملف النسخة الاحتياطية غير صالحة.', 'Login logs exported (CSV) 📋': 'تم تصدير سجل الدخول (CSV) 📋',
     'Microphone permission denied or unavailable.': 'تم رفض إذن الميكروفون أو أنه غير متاح.', 'Open a presentation first.': 'افتح عرضاً تقديمياً أولاً.', 'Opening in the Presentation Viewer 🎞️': 'جارٍ الفتح في عارض العروض 🎞️',
     'Paste a YouTube link or search a title from the library.': 'الصق رابط يوتيوب أو ابحث عن عنوان من المكتبة.',
-    'Search YouTube or paste a link...': 'ابحث في يوتيوب أو الصق رابط...', 'Set a teacher PIN': 'عيّن رقماً سرياً للمعلم', 'Teacher PIN': 'الرقم السري للمعلم', 'Students will need this PIN to leave Student View. Use 4 to 8 digits.': 'لن يخرج أحد من وضع الطالب بدون هذا الرقم. استخدم من 4 إلى 8 أرقام.', 'Enter your PIN to return to Teacher Mode.': 'اكتب الرقم السري للرجوع لوضع المعلم.', 'Repeat PIN': 'أعد كتابة الرقم', 'Save PIN': 'حفظ الرقم', 'Unlock': 'فتح', 'Forgot PIN?': 'نسيت الرقم السري؟', 'Use 4 to 8 digits.': 'استخدم من 4 إلى 8 أرقام.', 'The two PINs are not the same.': 'الرقمان غير متطابقين.', 'Wrong PIN.': 'الرقم السري غير صحيح.', '🔒 Student View': '🔒 وضع الطالب', 'Waiting for approval': 'بانتظار الموافقة', '✓ Approve': '✓ موافقة', 'Account approved ✓': 'تمت الموافقة على الحساب ✓', 'Your account is waiting for the administrator to approve it. Try again after approval.': 'حسابك بانتظار موافقة المدير. حاول مرة ثانية بعد الموافقة.', 'No teacher account is signed in on this device. To reset the PIN, clear this site’s data in the browser settings.': 'لا يوجد حساب معلم مسجّل في هذا الجهاز. لإعادة تعيين الرقم السري امسح بيانات الموقع من إعدادات المتصفح.', 'Could not confirm your account. Try again.': 'تعذّر التحقق من حسابك. حاول مرة ثانية.', 'PIN saved — Student View is locked 🔒': 'تم حفظ الرقم — وضع الطالب مقفل 🔒', 'PIN removed. Set a new one next time you open Student View.': 'تم حذف الرقم السري. عيّن رقماً جديداً عند فتح وضع الطالب.', 'Student Projection View Active 🔒': 'وضع عرض الطالب مفعّل 🔒', 'Search YouTube or paste a video link above': 'ابحث في يوتيوب أو الصق رابط فيديو في الأعلى', 'Save': 'حفظ', '★ Saved': '★ تم الحفظ', 'Remove': 'حذف', 'YouTube search is not switched on for the server key yet (or today’s free quota is used up). Tap “Open in YouTube”, copy the video link, and paste it here.': 'بحث يوتيوب غير مفعّل بعد في مفتاح السيرفر (أو انتهت الحصة المجانية لليوم). اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', '⛶ Full screen': '⛶ ملء الشاشة', '↗ YouTube': '↗ يوتيوب', 'Full screen': 'ملء الشاشة', 'Open on YouTube': 'افتح في يوتيوب', '🔎 Search': '🔎 بحث', 'Searching YouTube…': 'جاري البحث في يوتيوب…', 'Open in YouTube': 'افتح في يوتيوب', 'Close': 'إغلاق', 'No videos found.': 'ما لقينا فيديوهات.', 'Sign in with your teacher account to search all of YouTube. Or tap “Open in YouTube”, copy the video link, and paste it here.': 'سجّل دخول بحساب المعلم عشان تبحث في يوتيوب كله. أو اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', 'YouTube search is not ready on the server yet. Tap “Open in YouTube”, copy the video link, and paste it here.': 'بحث يوتيوب لسه مو جاهز في السيرفر. اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', 'Photo removed.': 'تمت إزالة الصورة.', 'Playing YouTube video ▶': 'تشغيل فيديو يوتيوب ▶',
+    'Search YouTube or paste a link...': 'ابحث في يوتيوب أو الصق رابط...', 'Smart whiteboard for teachers': 'سبورة ذكية للمعلّم', 'Teacher Controls Active': 'أدوات المعلم مفعّلة', '⏸ Pause': '⏸ إيقاف مؤقت', '▶ Resume': '▶ استئناف', '🖼️ Fast view': '🖼️ عرض سريع', '🛑 Stop Mic': '🛑 إيقاف الميكروفون', 'Ringing until you stop it': 'يرنّ حتى توقفه', 'Set a teacher PIN': 'عيّن رقماً سرياً للمعلم', 'Teacher PIN': 'الرقم السري للمعلم', 'Students will need this PIN to leave Student View. Use 4 to 8 digits.': 'لن يخرج أحد من وضع الطالب بدون هذا الرقم. استخدم من 4 إلى 8 أرقام.', 'Enter your PIN to return to Teacher Mode.': 'اكتب الرقم السري للرجوع لوضع المعلم.', 'Repeat PIN': 'أعد كتابة الرقم', 'Save PIN': 'حفظ الرقم', 'Unlock': 'فتح', 'Forgot PIN?': 'نسيت الرقم السري؟', 'Use 4 to 8 digits.': 'استخدم من 4 إلى 8 أرقام.', 'The two PINs are not the same.': 'الرقمان غير متطابقين.', 'Wrong PIN.': 'الرقم السري غير صحيح.', '🔒 Student View': '🔒 وضع الطالب', 'Waiting for approval': 'بانتظار الموافقة', '✓ Approve': '✓ موافقة', 'Account approved ✓': 'تمت الموافقة على الحساب ✓', 'Your account is waiting for the administrator to approve it. Try again after approval.': 'حسابك بانتظار موافقة المدير. حاول مرة ثانية بعد الموافقة.', 'No teacher account is signed in on this device. To reset the PIN, clear this site’s data in the browser settings.': 'لا يوجد حساب معلم مسجّل في هذا الجهاز. لإعادة تعيين الرقم السري امسح بيانات الموقع من إعدادات المتصفح.', 'Could not confirm your account. Try again.': 'تعذّر التحقق من حسابك. حاول مرة ثانية.', 'PIN saved — Student View is locked 🔒': 'تم حفظ الرقم — وضع الطالب مقفل 🔒', 'PIN removed. Set a new one next time you open Student View.': 'تم حذف الرقم السري. عيّن رقماً جديداً عند فتح وضع الطالب.', 'Student Projection View Active 🔒': 'وضع عرض الطالب مفعّل 🔒', 'Search YouTube or paste a video link above': 'ابحث في يوتيوب أو الصق رابط فيديو في الأعلى', 'Save': 'حفظ', '★ Saved': '★ تم الحفظ', 'Remove': 'حذف', 'YouTube search is not switched on for the server key yet (or today’s free quota is used up). Tap “Open in YouTube”, copy the video link, and paste it here.': 'بحث يوتيوب غير مفعّل بعد في مفتاح السيرفر (أو انتهت الحصة المجانية لليوم). اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', '⛶ Full screen': '⛶ ملء الشاشة', '↗ YouTube': '↗ يوتيوب', 'Full screen': 'ملء الشاشة', 'Open on YouTube': 'افتح في يوتيوب', '🔎 Search': '🔎 بحث', 'Searching YouTube…': 'جاري البحث في يوتيوب…', 'Open in YouTube': 'افتح في يوتيوب', 'Close': 'إغلاق', 'No videos found.': 'ما لقينا فيديوهات.', 'Sign in with your teacher account to search all of YouTube. Or tap “Open in YouTube”, copy the video link, and paste it here.': 'سجّل دخول بحساب المعلم عشان تبحث في يوتيوب كله. أو اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', 'YouTube search is not ready on the server yet. Tap “Open in YouTube”, copy the video link, and paste it here.': 'بحث يوتيوب لسه مو جاهز في السيرفر. اضغط «افتح في يوتيوب» وانسخ رابط الفيديو والصقه هنا.', 'Photo removed.': 'تمت إزالة الصورة.', 'Playing YouTube video ▶': 'تشغيل فيديو يوتيوب ▶',
     'Please allow pop-ups to print the report.': 'الرجاء السماح بالنوافذ المنبثقة لطباعة التقرير.', 'Please choose a .pptx file (in PowerPoint: Save As → PowerPoint Presentation).': 'الرجاء اختيار ملف ‎.pptx‎ (في باوربوينت: حفظ باسم ← عرض باوربوينت).',
     'Please enter a class name.': 'الرجاء إدخال اسم الفصل.', 'Profile & AI settings saved ✓': 'تم حفظ الملف الشخصي وإعدادات الذكاء الاصطناعي ✓', 'Spin the wheel to pick a student first!': 'أدِر العجلة لاختيار طالب أولاً!',
     'Student Performance Report exported (CSV) 📊✓': 'تم تصدير تقرير أداء الطلاب (CSV) 📊✓', 'Switch back to Teacher Mode to make edits.': 'ارجع إلى وضع المعلم لإجراء التعديلات.', 'Team scores reset to 0.': 'تم تصفير نقاط الفرق.',
@@ -1644,6 +1644,11 @@ window.addEventListener('resize',fit);window.addEventListener('load',fit);if(win
     [/^AI error \((\d+)\)\.?$/, function (m) { return 'خطأ في الذكاء الاصطناعي (' + m[1] + ').'; }],
     [/^Give administrator access to (.+)\? Admins can suspend accounts, restore backups and appoint other admins\.$/, function (m) { return 'هل تريد منح صلاحية المشرف إلى ' + m[1] + '؟ يستطيع المشرفون إيقاف الحسابات واستعادة النسخ الاحتياطية وتعيين مشرفين آخرين.'; }],
     [/^Delete (.+)\?$/, function (m) { return 'حذف ' + m[1] + '؟'; }],
+    [/^🏁 Finished! Score (\d+) \/ (\d+)$/, function (m) { return '🏁 انتهت! النتيجة ' + m[1] + ' / ' + m[2]; }],
+    [/^(\d+) account\(s\) · (\d+) administrator\(s\) · (\d+) waiting for approval$/, function (m) { return m[1] + ' حساب · ' + m[2] + ' مشرف · ' + m[3] + ' بانتظار الموافقة'; }],
+    [/^Winner: (.+) 🎉$/, function (m) { return 'الفائز: ' + m[1] + ' 🎉'; }],
+    [/^🏆 Winner: (.+)!$/, function (m) { return '🏆 الفائز: ' + m[1] + '!'; }],
+    [/^Ringing for (\d+) seconds · tap Stop to silence$/, function (m) { return 'يرنّ لمدة ' + m[1] + ' ثانية · اضغط إيقاف لإسكاته'; }],
     [/^Delete “(.+)” from your library\?$/, function (m) { return 'حذف «' + m[1] + '» من مكتبتك؟'; }]
   ];
 
@@ -4702,7 +4707,7 @@ function bookPromptBlock(u) {
       const logoSrc = certAssets ? certAssets.logo : CERT_LOGO;
       const nameSize = l === 'ar'
         ? (name.length > 34 ? 40 : name.length > 26 ? 48 : name.length > 18 ? 56 : 64)
-        : (certHasArabic(name) ? (name.length > 26 ? 44 : 56) : (name.length > 34 ? 38 : name.length > 26 ? 46 : name.length > 18 ? 58 : 70));
+        : (certHasArabic(name) ? (name.length > 26 ? 44 : 56) : (name.length > 34 ? 46 : name.length > 26 ? 56 : name.length > 18 ? 68 : 82));
       const titleSize = l === 'ar'
         ? (title.length > 28 ? 42 : title.length > 20 ? 52 : 62)
         : (title.length > 36 ? 34 : title.length > 28 ? 40 : 50);
@@ -5216,12 +5221,10 @@ function bookPromptBlock(u) {
       if (!('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
-        const en = new SpeechSynthesisUtterance("Time is up!");
-        en.lang = 'en-US'; en.rate = 0.95;
-        const ar = new SpeechSynthesisUtterance('انتهى الوقت');
-        ar.lang = 'ar-SA';
-        window.speechSynthesis.speak(en);
-        window.speechSynthesis.speak(ar);
+        const isAr = window.getAppLanguage && getAppLanguage() === 'ar';
+        const u = new SpeechSynthesisUtterance(isAr ? 'انتهى الوقت' : 'Time is up!');
+        u.lang = isAr ? 'ar-SA' : 'en-US'; u.rate = 0.95;
+        window.speechSynthesis.speak(u);
       } catch (e) {}
     }
 
