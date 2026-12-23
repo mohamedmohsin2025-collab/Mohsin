@@ -2385,9 +2385,15 @@ function bookPromptBlock(u) {
             this.ctx = new AudioCtx();
             /* loud master bus: gain boost + limiter so sounds are clear in a classroom without distorting */
             const comp = this.ctx.createDynamicsCompressor();
-            comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 8; comp.attack.value = 0.003; comp.release.value = 0.2;
+            comp.threshold.value = -10; comp.knee.value = 8; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.2;
             const g = this.ctx.createGain(); g.gain.value = 2.4;
-            g.connect(comp); comp.connect(this.ctx.destination);
+            // final soft limiter: loud moments (fireworks + applause together) never crackle on speakers
+            const lim = this.ctx.createWaveShaper(); const n = 2048, curve = new Float32Array(n);
+            for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; curve[i] = Math.tanh(x * 1.15) / Math.tanh(1.15); }
+            lim.curve = curve; lim.oversample = '2x';
+            const pre = this.ctx.createGain(); pre.gain.value = 0.82;
+            g.connect(comp); comp.connect(pre); pre.connect(lim); lim.connect(this.ctx.destination);
+            this.out = lim;
             this.master = g;
             this.bus = comp;
             this.decodeSamples();
@@ -7493,7 +7499,9 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
 
   // ====================================================================== sounds
   function snd() { try { return (typeof SoundEngine !== 'undefined' && SoundEngine.ensureCtx()) ? SoundEngine : null; } catch (e) { return null; } }
-  var fwNextAt = 0;
+  var fwNextAt = 0, fwBoost = 1, fwBoostUntil = 0;
+  // the ceremony raises the fireworks (more toward its finale) for a set time only
+  function setFwBoost(v, ms) { fwBoost = v; fwBoostUntil = Date.now() + ms; }
   function boom(delay, big) {
     var S = snd(); if (!S) return;
     if (S.has && S.has('fw-1')) {
@@ -7504,7 +7512,8 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
       fwNextAt = t + (big ? 0.6 : 0.38) + Math.random() * 0.3;
       var main = ['fw-1', 'fw-2', 'fw-3'][Math.floor(Math.random() * 3)];
       var pick = big ? main : (Math.random() < 0.35 ? 'fw-4' : Math.random() < 0.5 ? 'fw-small' : main);
-      S.sample(pick, t - now, big ? 1 : 0.6 + Math.random() * 0.3, { rate: 0.9 + Math.random() * 0.2, pan: Math.random() * 1.2 - 0.6 });
+      var boost = Date.now() < fwBoostUntil ? fwBoost : 1;
+      S.sample(pick, t - now, (big ? 1 : 0.6 + Math.random() * 0.3) * boost, { rate: 0.9 + Math.random() * 0.2, pan: Math.random() * 1.2 - 0.6 });
       return;
     }
     if (!S.noiseBuf) return;
@@ -7797,18 +7806,25 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
       o._timers.push(setTimeout(function () { f.burst(W * p[0], H * p[1], { count: 170, speed: 6.5, palette: PALETTES[i % PALETTES.length], type: i === 0 ? 'ring' : null }); boom(0, true); }, p[2]));
     });
     f.show(26000, 7);
+    // loudness: fireworks sit under the applause at first, then grow, loudest in the finale
+    setFwBoost(1.35, 9000);
+    o._timers.push(setTimeout(function () { setFwBoost(1.9, 11500); }, 9000));
+    o._timers.push(setTimeout(function () { setFwBoost(2.5, 7000); }, 20500));
     // grand volleys every few seconds
     [3200, 6500, 10000, 13500, 17000, 21000].forEach(function (ms, v) {
       o._timers.push(setTimeout(function () {
         [.12, .3, .5, .7, .88].forEach(function (x, i) {
-          setTimeout(function () { f.burst(W * x, H * (0.14 + Math.random() * 0.22), { count: 150, speed: 6 + Math.random() * 2, palette: PALETTES[(i + v) % PALETTES.length], type: i === 2 ? 'ring' : null }); boom(0, i === 2); }, i * 110);
+          setTimeout(function () { f.burst(W * x, H * (0.14 + Math.random() * 0.22), { count: 150, speed: 6 + Math.random() * 2, palette: PALETTES[(i + v) % PALETTES.length], type: i === 2 ? 'ring' : null }); boom(0, i === 2 || v === 5); }, i * 110);
         });
       }, ms));
     });
     // confetti rain, again and again
     if (window.csConfetti) { window.csConfetti(3200); o._timers.push(setTimeout(function () { window.csConfetti(3200); }, 4500)); o._timers.push(setTimeout(function () { window.csConfetti(3200); }, 9500)); }
     // second applause wave
-    o._timers.push(setTimeout(function () { try { var S = snd(); S && S.applauseCrowd && S.applauseCrowd(4, 0.5); } catch (e) {} }, 7000));
+    // applause keeps coming back in waves so it stays clear over the louder fireworks
+    [[6500, 6, 0.6], [11500, 6, 0.7], [16500, 6, 0.8], [21000, 6.5, 0.9]].forEach(function (a) {
+      o._timers.push(setTimeout(function () { try { var S = snd(); S && S.applauseCrowd && S.applauseCrowd(a[1], a[2]); } catch (e) {} }, a[0]));
+    });
     flyingCards(o, w);
   }
 
