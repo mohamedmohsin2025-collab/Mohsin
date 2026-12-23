@@ -7309,9 +7309,9 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
   /* ---------- end-of-lesson ceremony ---------- */
   #cs-honor { position: fixed; inset: 0; z-index: 10010; overflow: hidden; color: #fff; font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
     background: radial-gradient(ellipse at 50% 40%, #1f4f6b 0%, #0b2233 55%, #050d16 100%); }
-  #cs-honor .rays { position: absolute; left: 50%; top: 42%; width: 240vmax; height: 240vmax; margin: -120vmax 0 0 -120vmax; opacity: 0;
+  #cs-honor .rays { position: absolute; left: 50%; top: 42%; width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax; opacity: 0; will-change: transform; z-index: 0;
     background: repeating-conic-gradient(from 0deg, rgba(255, 214, 90, .16) 0deg 7deg, rgba(255, 214, 90, 0) 7deg 18deg);
-    -webkit-mask: radial-gradient(circle, #000 0 18%, transparent 52%); mask: radial-gradient(circle, #000 0 18%, transparent 52%);
+    -webkit-mask: radial-gradient(circle, #000 0 26%, transparent 70%); mask: radial-gradient(circle, #000 0 26%, transparent 70%);
     animation: csRays 26s linear infinite; transition: opacity 1.2s; }
   #cs-honor.revealed .rays { opacity: 1; }
   @keyframes csRays { to { transform: rotate(360deg); } }
@@ -7337,8 +7337,15 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
   #cs-honor .winners.multi { margin-top: max(64px, 8vh); }
   #cs-honor .winner { display: flex; flex-direction: column; align-items: center; }
   #cs-honor .avatar-wrap { position: relative; padding: 9px; border-radius: 50%;
-    background: conic-gradient(#fff3b0, #f5b301, #ffdf6e, #e09a00, #fff3b0); box-shadow: 0 0 0 6px rgba(255, 255, 255, .18), 0 0 80px 20px rgba(255, 196, 40, .55); animation: csHalo 2.4s ease-in-out infinite; }
-  @keyframes csHalo { 50% { box-shadow: 0 0 0 10px rgba(255, 255, 255, .12), 0 0 120px 34px rgba(255, 196, 40, .75); } }
+    background: conic-gradient(#fff3b0, #f5b301, #ffdf6e, #e09a00, #fff3b0); box-shadow: 0 0 0 6px rgba(255, 255, 255, .18), 0 0 70px 18px rgba(255, 196, 40, .5); }
+  /* glow pulses with opacity only (cheap, no repaint of the photo) */
+  #cs-honor .avatar-wrap::before { content: ''; position: absolute; inset: -30px; border-radius: 50%; z-index: -1; pointer-events: none;
+    background: radial-gradient(circle, rgba(255, 205, 70, .75) 0 45%, rgba(255, 196, 40, 0) 70%); opacity: .35; will-change: opacity; animation: csHalo 2.4s ease-in-out infinite; }
+  @keyframes csHalo { 50% { opacity: .9; } }
+  /* fixed layering: rays < flying cards < fireworks < winner < buttons */
+  #cs-honor .spot { z-index: 0; } #cs-honor .cards { z-index: 1; } #cs-honor canvas { z-index: 2; }
+  #cs-honor .stage { z-index: 3; transform: translateZ(0); will-change: transform; } #cs-honor .actions { z-index: 4; } #cs-honor .flash { z-index: 5; }
+  #cs-honor .avatar-wrap, #cs-honor .name { will-change: transform; backface-visibility: hidden; }
   #cs-honor .avatar-wrap > :not(.crown) { width: var(--av, 190px) !important; height: var(--av, 190px) !important; font-size: calc(var(--av, 190px) * .42) !important; border: 5px solid #fff !important; }
   #cs-honor .crown { position: absolute; left: 50%; top: calc(var(--av, 190px) * -.42); font-size: calc(var(--av, 190px) * .5); line-height: 1; transform: translateX(-50%) rotate(-8deg); filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .4)); }
   #cs-honor .name { margin-top: 18px; font: 900 clamp(30px, 6.2vw, 78px)/1.05 'Fredoka', 'Cairo', sans-serif; color: #fff;
@@ -7431,14 +7438,14 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
   var PALETTES = [['#ffd75e', '#fff3b0', '#f5b301'], ['#ff6b9a', '#ffd1e0', '#ec4899'], ['#5ee0c8', '#d3f6ee', '#00a993'],
     ['#6dd3ee', '#e0f7ff', '#009cc0'], ['#ff9a6b', '#ffe0cf', '#f2683f'], ['#c7a6ff', '#efe6ff', '#8b5cf6'], ['#ffffff', '#ffe9a8', '#ffd75e']];
   function Fireworks(canvas) {
-    var ctx = canvas.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), W = 0, H = 0;
+    var ctx = canvas.getContext('2d', { desynchronized: true }), dpr = Math.min(1.25, window.devicePixelRatio || 1), W = 0, H = 0;
     var parts = [], rockets = [], raf = 0, until = 0, nextLaunch = 0, rate = 0, sound = true;
     function size() { W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     size(); window.addEventListener('resize', size);
     function burst(x, y, o) {
       o = o || {};
       var pal = o.palette || PALETTES[Math.floor(Math.random() * PALETTES.length)];
-      var n = o.count || 110; if (parts.length > 6000) n = Math.round(n * 0.4); else if (parts.length > 3500) n = Math.round(n * 0.7);
+      var n = o.count || 110; if (parts.length > 4500) n = Math.round(n * 0.35); else if (parts.length > 2600) n = Math.round(n * 0.65);
       var speed = o.speed || (4 + Math.random() * 2.5), type = o.type || ['peony', 'ring', 'willow', 'peony', 'crossette'][Math.floor(Math.random() * 5)];
       for (var i = 0; i < n; i++) {
         var a = (Math.PI * 2 * i) / n + (type === 'ring' ? 0 : Math.random() * 0.3);
@@ -7706,7 +7713,7 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
         var dur = 3600 + Math.random() * 2200, delay = 300 + i * 420 + Math.random() * 300;
         c.animate([
           { transform: 'translate3d(' + x0 + 'px,' + y0 + 'px,0) rotateY(' + (-tilt) + 'deg) rotateZ(' + rz + 'deg) scale(.8)' },
-          { transform: 'translate3d(' + (W / 2 - 52 + (Math.random() * 300 - 150)) + 'px,' + ymid + 'px,120px) rotateY(' + tilt + 'deg) rotateZ(' + (rz + spin / 2) + 'deg) scale(1.15)', offset: .5 },
+          { transform: 'translate3d(' + ((i % 4 < 2 ? W * (0.06 + Math.random() * 0.16) : W * (0.78 + Math.random() * 0.14)) - 52) + 'px,' + ymid + 'px,60px) rotateY(' + tilt + 'deg) rotateZ(' + (rz + spin / 2) + 'deg) scale(1.15)', offset: .5 },
           { transform: 'translate3d(' + x1 + 'px,' + y1 + 'px,0) rotateY(' + (-tilt) + 'deg) rotateZ(' + (rz + spin) + 'deg) scale(.8)' }
         ], { duration: dur, delay: delay, iterations: 3, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'both' });
       })(i);
