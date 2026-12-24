@@ -6686,7 +6686,7 @@ Return ONLY a JSON array, no other text:
     }
 
     async function pptOpenBlob(blob, meta) {
-      PPT.blob = blob; PPT.meta = meta; PPT.index = 0; PPT.officeMode = false;
+      PPT.blob = blob; PPT.meta = meta; PPT.index = 0; PPT.officeMode = false; PPT.stepFor = -1; PPT.lastDrawn = -1;
       const frame = byId('ppt-office-frame'); if (frame) { frame.src = 'about:blank'; frame.classList.add('hidden'); }
       setText('ppt-office-btn', '🌐 Office player');
       byId('ppt-office-btn')?.classList.toggle('hidden', !meta.cloudUrl);
@@ -6755,10 +6755,109 @@ Return ONLY a JSON array, no other text:
           links.push({ x: +off.getAttribute('x'), y: +off.getAttribute('y'), w: +ext.getAttribute('cx'), h: +ext.getAttribute('cy'), to });
         }
         const tr = first(doc, 'transition');
-        slides.push({ links, advTm: tr && tr.getAttribute('advTm') ? +tr.getAttribute('advTm') : 0, clickAdvances: !(tr && tr.getAttribute('advClick') === '0') });
+        let anim = null; try { anim = pptParseAnim(doc, byLocal, first); } catch (e) { console.warn('animations skipped', e); }
+        slides.push({ anim, links, advTm: tr && tr.getAttribute('advTm') ? +tr.getAttribute('advTm') : 0, clickAdvances: !(tr && tr.getAttribute('advClick') === '0') });
       }
       return { cx, cy, slides };
     }
+    /* ---- PowerPoint animations: items appear (or disappear) in order, one click at a time ---- */
+    function pptParseAnim(doc, byLocal, first) {
+      const timing = first(doc, 'timing'); if (!timing) return null;
+      const kids = (el, name) => Array.from(el ? el.children : []).filter(e => e.localName === name);
+      const childList = cTn => kids(cTn, 'childTnLst')[0];
+      const effectsIn = el => byLocal(el, 'cTn').filter(c => c.getAttribute('presetClass')).map(c => {
+        const t = first(c, 'spTgt'); if (!t) return null;
+        const pr = first(t, 'pRg');
+        const cls = c.getAttribute('presetClass');
+        if (cls !== 'entr' && cls !== 'exit') return null;
+        return { key: t.getAttribute('spid') + (pr ? ':' + pr.getAttribute('st') + '-' + pr.getAttribute('end') : ''), show: cls === 'entr', node: c.getAttribute('nodeType') || '' };
+      }).filter(Boolean);
+      const steps = [], auto = [];
+      const all = [];
+      const main = byLocal(timing, 'cTn').find(c => c.getAttribute('nodeType') === 'mainSeq');
+      if (main) {
+        for (const g of kids(childList(main), 'par')) {
+          const ef = effectsIn(g); if (!ef.length) continue;
+          all.push(...ef);
+          if (ef[0].node === 'clickEffect' || !steps.length && !auto.length && ef[0].node === 'clickEffect') steps.push(ef);
+          else if (steps.length) steps[steps.length - 1].push(...ef);
+          else auto.push(...ef);
+        }
+      }
+      const triggers = [];
+      for (const seq of byLocal(timing, 'cTn').filter(c => c.getAttribute('nodeType') === 'interactiveSeq')) {
+        const cond = first(seq, 'stCondLst'), t = cond && first(cond, 'spTgt'); if (!t) continue;
+        const groups = kids(childList(seq), 'par').map(effectsIn).filter(x => x.length);
+        groups.forEach(g => all.push(...g));
+        const spid = t.getAttribute('spid');
+        const nv = byLocal(doc, 'cNvPr').find(c => c.getAttribute('id') === spid);
+        const shape = nv && nv.parentNode && nv.parentNode.parentNode;
+        const off = shape && first(shape, 'off'), ext = shape && first(shape, 'ext');
+        if (groups.length && off && ext) triggers.push({ x: +off.getAttribute('x'), y: +off.getAttribute('y'), w: +ext.getAttribute('cx'), h: +ext.getAttribute('cy'), groups });
+      }
+      if (!all.length) return null;
+      const firstSeen = {}; all.forEach(e => { if (!(e.key in firstSeen)) firstSeen[e.key] = e.show; });
+      const initialHidden = Object.keys(firstSeen).filter(k => firstSeen[k]);
+      return { initialHidden, auto, steps, triggers };
+    }
+    function pptAnimNow() { const s = PPT.links && PPT.links.slides[PPT.index]; return (PPT.engine === 'canvas' && !PPT.officeMode && s && s.anim) || null; }
+    function pptHiddenSet() {
+      const a = pptAnimNow(); if (!a) return null;
+      const hidden = new Set(a.initialHidden);
+      const apply = list => list.forEach(e => { if (e.show) hidden.delete(e.key); else hidden.add(e.key); });
+      apply(a.auto);
+      for (let i = 0; i < Math.min(PPT.step || 0, a.steps.length); i++) apply(a.steps[i]);
+      (PPT.trigLog || []).forEach(([ti, gi]) => { const t = a.triggers[ti]; if (t && t.groups[gi]) apply(t.groups[gi]); });
+      return hidden;
+    }
+    /* returns the slide XML with the hidden items taken out (shapes) or made invisible (single paragraphs) */
+    function pptApplyHidden(xml, hidden) {
+      const doc = new DOMParser().parseFromString(xml, 'application/xml');
+      const A = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+      const all = Array.from(doc.getElementsByTagName('*'));
+      const shapeOf = id => { const nv = all.find(e => e.localName === 'cNvPr' && e.getAttribute('id') === id); return nv && nv.parentNode && nv.parentNode.parentNode; };
+      const mk = (tag) => doc.createElementNS(A, 'a:' + tag);
+      for (const key of hidden) {
+        const [spid, rg] = key.split(':');
+        const shape = shapeOf(spid); if (!shape || !shape.parentNode) continue;
+        if (!rg) { shape.parentNode.removeChild(shape); continue; }
+        const [st, en] = rg.split('-').map(Number);
+        const paras = Array.from(shape.getElementsByTagName('*')).filter(e => e.localName === 'p' && e.namespaceURI === A);
+        for (let i = st; i <= en && i < paras.length; i++) {
+          const pEl = paras[i];
+          for (const run of Array.from(pEl.children).filter(e => e.localName === 'r' || e.localName === 'fld')) {
+            let rPr = Array.from(run.children).find(e => e.localName === 'rPr');
+            if (!rPr) { rPr = mk('rPr'); run.insertBefore(rPr, run.firstChild); }
+            Array.from(rPr.children).filter(e => /Fill$/.test(e.localName) || e.localName === 'ln').forEach(e => rPr.removeChild(e));
+            const fill = mk('solidFill'), clr = mk('srgbClr'), al = mk('alpha');
+            clr.setAttribute('val', 'FFFFFF'); al.setAttribute('val', '0'); clr.appendChild(al); fill.appendChild(clr);
+            rPr.insertBefore(fill, rPr.firstChild);
+          }
+          let pPr = Array.from(pEl.children).find(e => e.localName === 'pPr');
+          if (!pPr) { pPr = mk('pPr'); pEl.insertBefore(pPr, pEl.firstChild); }
+          Array.from(pPr.children).filter(e => /^bu/.test(e.localName)).forEach(e => pPr.removeChild(e));
+          pPr.appendChild(mk('buNone'));
+        }
+      }
+      return new XMLSerializer().serializeToString(doc);
+    }
+    function pptTriggerAt(ev) {
+      const a = pptAnimNow(), L = PPT.links, c = byId('ppt-canvas');
+      if (!a || !a.triggers.length || !c) return -1;
+      const r = c.getBoundingClientRect(); if (!r.width) return -1;
+      const x = (ev.clientX - r.left) / r.width * L.cx, y = (ev.clientY - r.top) / r.height * L.cy;
+      for (let i = a.triggers.length - 1; i >= 0; i--) { const t = a.triggers[i]; if (x >= t.x && x <= t.x + t.w && y >= t.y && y <= t.y + t.h) return i; }
+      return -1;
+    }
+    function pptFireTrigger(ti) {
+      const a = pptAnimNow(); if (!a) return;
+      const done = (PPT.trigLog || []).filter(([t]) => t === ti).length;
+      const t = a.triggers[ti]; if (!t) return;
+      PPT.trigLog = PPT.trigLog || [];
+      PPT.trigLog.push([ti, done % t.groups.length]);
+      pptRenderSlide();
+    }
+
     function pptLinkAt(ev) {
       const L = PPT.links, c = byId('ppt-canvas');
       if (!L || PPT.engine !== 'canvas' || !c) return null;
@@ -6779,12 +6878,19 @@ Return ONLY a JSON array, no other text:
     }
     function pptWireLinks() {
       const c = byId('ppt-canvas'); if (!c || c.__links) return; c.__links = 1;
-      c.addEventListener('click', ev => { const k = pptLinkAt(ev); if (k) { ev.preventDefault(); ev.stopPropagation(); pptGoTo(k.to); } });
-      c.addEventListener('mousemove', ev => { c.style.cursor = pptLinkAt(ev) ? 'pointer' : ''; });
+      c.addEventListener('click', ev => {
+        const k = pptLinkAt(ev); if (k) { ev.preventDefault(); ev.stopPropagation(); pptGoTo(k.to); return; }
+        const ti = pptTriggerAt(ev); if (ti >= 0) { ev.preventDefault(); ev.stopPropagation(); pptFireTrigger(ti); return; }
+        const s = PPT.links && PPT.links.slides[PPT.index];
+        if (!s || s.clickAdvances !== false) pptNext();
+      });
+      c.addEventListener('mousemove', ev => { c.style.cursor = (pptLinkAt(ev) || pptTriggerAt(ev) >= 0) ? 'pointer' : ''; });
     }
     function pptScheduleAuto() {
       clearTimeout(PPT.autoTimer);
       const s = PPT.links && PPT.links.slides[PPT.index];
+      const an = pptAnimNow();
+      if (an && (PPT.step || 0) < an.steps.length) return;
       if (s && s.advTm > 0 && PPT.index < PPT.total - 1 && !byId('ppt-viewer')?.classList.contains('hidden')) {
         const at = PPT.index;
         PPT.autoTimer = setTimeout(() => { if (PPT.index === at) { PPT.index++; pptRenderSlide(); } }, s.advTm);
@@ -6821,13 +6927,31 @@ Return ONLY a JSON array, no other text:
       const canvas = byId('ppt-canvas'), textBox = byId('ppt-text-slide');
       if (PPT.officeMode) return;
       if (PPT.engine === 'canvas') {
+        if (PPT.stepFor !== PPT.index) { PPT.step = 0; PPT.trigLog = []; PPT.stepFor = PPT.index; }
+        const sameSlide = PPT.lastDrawn === PPT.index;
+        const r = PPT.renderer, path = r.slidePaths && r.slidePaths[PPT.index], hidden = pptHiddenSet();
+        const orig = r._readText;
         try {
           const stage = byId('ppt-stage');
           const w = Math.max(960, Math.min(1920, Math.round((stage?.clientWidth || 1280) * (window.devicePixelRatio || 1))));
+          let ghost = null;
+          if (sameSlide && canvas.width && !canvas.classList.contains('hidden')) {
+            const rc = canvas.getBoundingClientRect();
+            ghost = document.createElement('canvas'); ghost.width = canvas.width; ghost.height = canvas.height;
+            ghost.getContext('2d').drawImage(canvas, 0, 0);
+            Object.assign(ghost.style, { position: 'fixed', left: rc.left + 'px', top: rc.top + 'px', width: rc.width + 'px', height: rc.height + 'px', pointerEvents: 'none', zIndex: 5, transition: 'opacity .35s ease' });
+            (byId('ppt-viewer') || document.body).appendChild(ghost);
+          }
+          if (hidden && hidden.size && path && typeof orig === 'function') {
+            r._readText = function (pth) { const t = orig.call(r, pth); return (pth === path && t) ? pptApplyHidden(t, hidden) : t; };
+          }
           await PPT.renderer.renderSlide(PPT.index, canvas, w);
+          PPT.lastDrawn = PPT.index;
+          if (ghost) { requestAnimationFrame(() => { ghost.style.opacity = '0'; }); setTimeout(() => ghost.remove(), 450); }
           textBox.classList.add('hidden'); canvas.classList.remove('hidden');
           pptFit(); pptWireLinks(); pptScheduleAuto();
         } catch (e) { console.warn(e); showToast('This slide could not be drawn — try “Open in PowerPoint”.'); }
+        finally { if (r) r._readText = orig; }
       } else {
         canvas.classList.add('hidden'); textBox.classList.remove('hidden');
         const lines = PPT.textSlides[PPT.index] || [];
@@ -6837,8 +6961,20 @@ Return ONLY a JSON array, no other text:
       }
     }
 
-    function pptNext() { if (PPT.total && PPT.index < PPT.total - 1) { PPT.index++; pptRenderSlide(); } }
-    function pptPrev() { if (PPT.total && PPT.index > 0) { PPT.index--; pptRenderSlide(); } }
+    function pptNext() {
+      const a = pptAnimNow();
+      if (a && PPT.stepFor === PPT.index && (PPT.step || 0) < a.steps.length) { PPT.step = (PPT.step || 0) + 1; pptRenderSlide(); return; }
+      if (PPT.total && PPT.index < PPT.total - 1) { PPT.index++; pptRenderSlide(); }
+    }
+    function pptPrev() {
+      if (pptAnimNow() && PPT.stepFor === PPT.index && (PPT.step || 0) > 0) { PPT.step--; pptRenderSlide(); return; }
+      if (PPT.total && PPT.index > 0) {
+        PPT.index--;
+        const s = PPT.links && PPT.links.slides[PPT.index];
+        PPT.step = (s && s.anim) ? s.anim.steps.length : 0; PPT.trigLog = []; PPT.stepFor = PPT.index; // previous slide comes back fully shown
+        pptRenderSlide();
+      }
+    }
 
     function pptToggleOffice() {
       const m = PPT.meta;
