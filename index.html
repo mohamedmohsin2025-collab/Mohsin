@@ -7383,7 +7383,7 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
   html.cs-dark #cs-motion-btn { background: #0b4842; }
   html.cs-dark-anim, html.cs-dark-anim * { transition: background-color .45s ease, color .45s ease, border-color .45s ease !important; }
 
-  @media print { #cs-dark-btn, #cs-motion-btn, #cs-aurora, #cs-confetti, #cs-milestone, .cs-fx { display: none !important; } }
+  @media print { #cs-dark-btn, #cs-fs-btn, #cs-motion-btn, #cs-aurora, #cs-confetti, #cs-milestone, .cs-fx { display: none !important; } }
 </style>
 <script id="motion-layer-2-js">
 (function () {
@@ -7548,6 +7548,31 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
       setTimeout(function () { root.classList.remove('cs-dark-anim'); }, 500);
     });
     document.body.appendChild(b);
+
+    // ---------- full screen button (whole site: board, quiz, everything) ----------
+    var de = document.documentElement;
+    var fsReq = de.requestFullscreen || de.webkitRequestFullscreen;
+    if (fsReq) {
+      var fb = document.createElement('button');
+      fb.id = 'cs-fs-btn'; fb.type = 'button';
+      var fsEl = function () { return document.fullscreenElement || document.webkitFullscreenElement; };
+      var fsLabel = function () {
+        var on = !!fsEl();
+        fb.innerHTML = on
+          ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6"/></svg>'
+          : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>';
+        fb.title = on ? (isAr() ? 'الخروج من ملء الشاشة' : 'Exit full screen') : (isAr() ? 'ملء الشاشة' : 'Full screen');
+        fb.setAttribute('aria-label', fb.title);
+      };
+      fsLabel();
+      fb.addEventListener('click', function () {
+        if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+        else { try { var r = fsReq.call(de); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
+      });
+      document.addEventListener('fullscreenchange', fsLabel);
+      document.addEventListener('webkitfullscreenchange', fsLabel);
+      document.body.appendChild(fb);
+    }
   });
 })();
 </script>
@@ -7605,11 +7630,11 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
   /* account / utility buttons: same height, same shape */
   #cs-hdr-utils > button, #cs-hdr-utils > a { height: 34px; display: inline-flex !important; align-items: center; gap: 6px; border-radius: 11px !important;
     font-size: 12px !important; font-weight: 700 !important; padding: 0 11px !important; white-space: nowrap; }
-  #cs-hdr-utils #lang-switch-btn, #cs-hdr-utils #cs-dark-btn, #cs-hdr-utils #cs-motion-btn {
+  #cs-hdr-utils #lang-switch-btn, #cs-hdr-utils #cs-dark-btn, #cs-hdr-utils #cs-motion-btn, #cs-hdr-utils #cs-fs-btn {
     position: static !important; inset: auto !important; transform: none; box-shadow: none !important; border: 1px solid var(--line) !important;
     background: #fff !important; color: #36505a !important; font: 700 12px 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif !important; }
-  #cs-hdr-utils #cs-dark-btn, #cs-hdr-utils #cs-motion-btn { width: 34px; padding: 0 !important; justify-content: center; font-size: 15px !important; }
-  #cs-hdr-utils #lang-switch-btn:hover, #cs-hdr-utils #cs-dark-btn:hover, #cs-hdr-utils #cs-motion-btn:hover { background: var(--brand-50) !important; color: var(--brand-700) !important; }
+  #cs-hdr-utils #cs-dark-btn, #cs-hdr-utils #cs-motion-btn, #cs-hdr-utils #cs-fs-btn { width: 34px; padding: 0 !important; justify-content: center; font-size: 15px !important; }
+  #cs-hdr-utils #lang-switch-btn:hover, #cs-hdr-utils #cs-dark-btn:hover, #cs-hdr-utils #cs-motion-btn:hover, #cs-hdr-utils #cs-fs-btn:hover { background: var(--brand-50) !important; color: var(--brand-700) !important; }
   #cs-hdr-utils .cs-sep { display: none; }
   @media (max-width: 767px) {
     #cs-row2 { flex-wrap: wrap; }
@@ -7648,7 +7673,7 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
   html.cs-dark #cs-toolbar button { color: #b6c8cf !important; }
   html.cs-dark #cs-toolbar button:hover { background-color: rgba(255, 255, 255, .07) !important; color: #6fdcc7 !important; }
   html.cs-dark #cs-toolbar button:first-child { color: #fff !important; }
-  html.cs-dark #cs-hdr-utils #lang-switch-btn, html.cs-dark #cs-hdr-utils #cs-dark-btn, html.cs-dark #cs-hdr-utils #cs-motion-btn {
+  html.cs-dark #cs-hdr-utils #lang-switch-btn, html.cs-dark #cs-hdr-utils #cs-dark-btn, html.cs-dark #cs-hdr-utils #cs-motion-btn, html.cs-dark #cs-hdr-utils #cs-fs-btn {
     background: rgba(255, 255, 255, .05) !important; color: #d5e3e8 !important; border-color: rgba(255, 255, 255, .1) !important; }
   html.cs-dark .bg-white, html.cs-dark .bg-slate-50 { background-color: #12232c; }
   html.cs-dark .bg-slate-100 { background-color: #1a2e38; }
@@ -7692,7 +7717,7 @@ html.cs-dark :is(.border-lime-100,.border-lime-200,.border-lime-300){border-colo
 
     // settings buttons (language, dark, motion) join the header instead of floating over the page
     function adopt() {
-      ['lang-switch-btn', 'cs-dark-btn', 'cs-motion-btn'].forEach(function (id) {
+      ['lang-switch-btn', 'cs-fs-btn', 'cs-dark-btn', 'cs-motion-btn'].forEach(function (id) {
         var b = document.getElementById(id);
         if (b && b.parentNode !== utils) utils.insertBefore(b, sep);
       });
